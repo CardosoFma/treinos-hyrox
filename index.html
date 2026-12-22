@@ -5,16 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e6e8e3">
 <title>Treinos HYROX</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-192.png">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <main id="app"></main>
-<dialog id="sair">
-  <h2>Sair do treino?</h2>
-  <p>O tempo e as parciais deste treino serão perdidos.</p>
+<dialog id="dialogo" aria-labelledby="d-titulo">
+  <h2 id="d-titulo"></h2>
+  <p id="d-texto"></p>
   <div class="acoes">
-    <button class="botao" id="sair-nao">Continuar treino</button>
-    <button class="botao vazio" id="sair-sim">Sair</button>
+    <button class="botao" id="d-nao"></button>
+    <button class="botao vazio" id="d-sim"></button>
   </div>
 </dialog>
 <script src="figuras.js"></script>

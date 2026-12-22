@@ -153,4 +153,42 @@
   };
 
   window.desenhoPoses = nome => (POSES[nome] || []).map(desenhar);
+
+  // ---------- Movimento: posições intermediárias entre duas poses ----------
+  const NUM = /-?\d+(?:\.\d+)?/g;
+  const ombroDe = p => [p.q[0] + TRONCO * Math.sin(rad(p.t)), p.q[1] - TRONCO * Math.cos(rad(p.t))];
+  // Interpola os números do desenho do equipamento
+  function misturar(a, b, k) {
+    const na = a.match(NUM) || [], nb = b.match(NUM) || [];
+    if (na.length !== nb.length) return k < 0.5 ? a : b;
+    let i = 0;
+    return a.replace(NUM, n => (+n + (nb[i++] - n) * k).toFixed(1));
+  }
+  function entre(a, b, k) {
+    const v = (x, y) => x + (y - x) * k;
+    const mao = (x, y) => [v(x[0], y[0]), v(x[1], y[1])];
+    const pe = (x, y) => { // o pé que avança sai do chão
+      const sobe = y[0] - x[0] > 15 ? 12 * Math.sin(Math.PI * k) : 0;
+      return [v(x[0], y[0]), v(x[1], y[1]) - sobe, v(x[2] || 0, y[2] || 0)];
+    };
+    const eq = c => a[c] || b[c] ? () => misturar(a[c] ? a[c](ombroDe(a)) : '', b[c] ? b[c](ombroDe(b)) : '', k) : null;
+    return {
+      q: mao(a.q, b.q), t: v(a.t, b.t), cabeca: v(a.cabeca || 0, b.cabeca || 0),
+      p1: pe(a.p1, b.p1), p2: pe(a.p2, b.p2), m1: mao(a.m1, b.m1), m2: mao(a.m2, b.m2),
+      atras: eq('atras'), frente: eq('frente')
+    };
+  }
+  // Duração, em ms, de cada trecho do movimento
+  const RITMO = { corrida: 330, joelhoAlto: 300, escalador: 340, caminhada: 560, farmers: 440, farmersHalter: 440, sledPush: 440 };
+
+  // Devolve o desenho no instante ms e o número da pose mais próxima
+  window.desenhoMovimento = (nome, ms) => {
+    const P = POSES[nome], dur = RITMO[nome] || 850, trechos = 2 * (P.length - 1);
+    const n = Math.floor(ms / dur) % trechos, fr = ms % dur / dur;
+    const pos = i => i < P.length ? i : trechos - i;
+    const de = pos(n), para = pos((n + 1) % trechos);
+    const f = RITMO[nome] ? fr : Math.min(1, Math.max(0, (fr - 0.12) / 0.76)); // pequena pausa em cada posição
+    const k = (1 - Math.cos(Math.PI * f)) / 2;
+    return { svg: desenhar(entre(P[de], P[para], k)), pose: k < 0.5 ? de : para };
+  };
 })();

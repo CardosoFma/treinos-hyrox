@@ -14,7 +14,7 @@ h1, h2, h3 { font-family: var(--estreita); font-weight: 700; line-height: 1.05; 
 .sub { color: var(--suave); margin-top: 10px; max-width: 46ch; }
 
 /* Perfil do treino: cada faixa é um passo, com largura proporcional ao tempo */
-.perfil { display: flex; gap: 2px; height: 26px; }
+.perfil { display: flex; gap: 2px; height: 18px; }
 .perfil i { flex: 1 1 0; min-width: 2px; background: var(--estacao); }
 .perfil .corrida { background: var(--corrida); }
 .perfil .descanso { background: var(--descanso); }
@@ -62,32 +62,35 @@ svg polyline, svg path { fill: none; stroke-linecap: round; stroke-linejoin: rou
 .eq { fill: #d9480f; } .eq-l { stroke: #d9480f; } .eq-f { stroke: #d9480f; stroke-width: 3; }
 
 /* Treino em andamento: a cor da tela inteira mostra a fase */
-.treino { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; gap: 14px; padding: calc(14px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom)); background: var(--estacao); transition: background-color .25s; }
-.treino.corrida { background: var(--corrida); } .treino.descanso { background: var(--descanso); } .treino.preparo { background: var(--preparo); }
+.treino { position: relative; isolation: isolate; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; gap: 14px; padding: calc(14px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom)); background: #ffb694; --forte: var(--estacao); }
+.treino.corrida { background: #a9e3c7; --forte: var(--corrida); } .treino.descanso { background: #c9e3f7; --forte: var(--descanso); } .treino.preparo { background: #fae9a3; --forte: var(--preparo); }
+/* A cor forte escorre conforme o tempo passa */
+.treino > .cor { position: absolute; inset: 0; z-index: -1; max-width: none; background: var(--forte); transform-origin: bottom; transition: transform .1s linear; }
 .treino > * { width: 100%; max-width: 620px; margin-inline: auto; }
 .topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .topo button { min-height: 44px; padding: 0 12px; border: 0; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
 .topo button:first-child { margin-left: -12px; } .topo button:last-child { margin-right: -12px; }
 .total { font: 700 21px var(--estreita); font-variant-numeric: tabular-nums; }
 .andamento { height: 12px; }
-.andamento i { background: rgba(20,24,26,.25) !important; } .andamento i.feito { background: var(--tinta) !important; }
+.andamento i { background: rgba(20,24,26,.25) !important; } .andamento i.feito { background: var(--tinta) !important; } .andamento i.atual { background: #fff !important; outline: 2px solid var(--tinta); }
 .titulo { display: flex; justify-content: space-between; align-items: end; gap: 14px; }
 .titulo h1 { font-size: clamp(34px, 10.5vw, 52px); }
 .titulo p { font-size: 16px; } .meta { font: 700 24px/1.1 var(--estreita); text-align: right; }
 .meta small { display: block; font: 15px/1.3 Roboto, "Segoe UI", sans-serif; margin-top: 3px; }
-.relogio { font: 700 clamp(104px, 36vw, 200px)/.86 var(--estreita); font-variant-numeric: tabular-nums; letter-spacing: -.03em; text-align: center; margin-block: auto; padding: 4px 0; }
+.relogio { font: 700 clamp(104px, 36vw, 200px)/.86 var(--estreita); font-variant-numeric: tabular-nums; letter-spacing: -.03em; text-align: center; padding: 4px 0; }
+.centro { margin-block: auto; text-align: center; font-size: 19px; }
 .relogio.longo { font-size: clamp(76px, 25vw, 140px); }
 .pausado .relogio { opacity: .4; }
 .prox { min-height: 1.45em; }
 .controles { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 8px; }
 .controles .botao { min-height: 72px; padding: 6px; font-size: 20px; }
-@media (max-height: 700px) and (orientation: portrait) { .poses.no-treino { max-width: 280px; } .treino { gap: 9px; } .relogio { font-size: 92px; } .controles .botao { min-height: 60px; } }
+@media (max-height: 700px) and (orientation: portrait) { .demo.no-treino { max-width: 280px; } .treino { gap: 8px; } .centro { font-size: 17px; line-height: 1.2; } .relogio, .relogio.longo { font-size: 84px; } .controles .botao { min-height: 60px; } }
 @media (orientation: landscape) and (max-height: 560px) {
   .treino { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; align-content: space-between; gap: 6px 24px; }
   .treino > * { max-width: none; }
   .topo, .andamento { grid-column: 1 / -1; }
-  .poses.no-treino { grid-column: 1; grid-row: 3 / span 4; align-self: center; }
-  .titulo, .relogio, .prox, .controles { grid-column: 2; }
+  .demo.no-treino { grid-column: 1; grid-row: 3 / span 4; align-self: center; }
+  .titulo, .centro, .prox, .controles { grid-column: 2; }
   .titulo h1 { font-size: 29px; } .relogio, .relogio.longo { font-size: 82px; } .controles .botao { min-height: 54px; }
 }
 
@@ -101,4 +104,36 @@ td small { display: block; color: var(--suave); font-size: 15px; }
 dialog { margin: auto; width: min(420px, calc(100% - 36px)); padding: 24px; border: 0; border-radius: 8px; background: #f7f8f5; color: var(--tinta); }
 dialog::backdrop { background: rgba(20,24,26,.65); }
 dialog h2 { font-size: 28px; } dialog p { margin: 8px 0 20px; } .acoes { display: grid; gap: 10px; }
-@media (prefers-reduced-motion: reduce) { .treino { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .treino > .cor { transition: none; } }
+
+/* Demonstração com posições ou movimento */
+.demo { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; text-align: inherit; }
+.demo .modo { position: absolute; z-index: 1; top: 6px; left: 6px; display: flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 4px; background: var(--tinta); color: #fff; font-size: 13px; line-height: 1.3; }
+.demo .modo svg { width: 8px; height: 8px; fill: #fff; }
+.movimento svg { height: clamp(110px, 21vh, 180px); }
+
+/* Início: semana, retomada e filtros */
+.semana { display: grid; gap: 8px; margin-top: 16px; color: var(--suave); text-decoration: none; }
+.semana u { color: var(--tinta); text-underline-offset: 3px; }
+.dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.dias i { padding: 7px 0; border: 2px solid var(--risco); border-radius: 4px; font: 700 17px var(--estreita); text-align: center; }
+.dias .hoje { border-color: var(--tinta); color: var(--tinta); } .dias .feito { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+.retomar { margin-top: 24px; padding: 18px; border-radius: 6px; background: var(--preparo); }
+.retomar h2 { font-size: 25px; } .retomar p { margin: 4px 0 14px; }
+.dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .dupla .botao { min-height: 52px; font-size: 20px; }
+.filtros { display: grid; gap: 8px; margin-top: 26px; }
+.filtro { display: flex; border: 2px solid var(--tinta); border-radius: 6px; overflow: hidden; }
+.filtro button { flex: 1 1 auto; min-height: 44px; padding: 0 6px; border: 0; background: transparent; font: 700 17px var(--estreita); white-space: nowrap; }
+.filtro button + button { border-left: 1px solid var(--risco); }
+.filtro button[aria-pressed=true] { background: var(--tinta); color: #fff; }
+.filtro button:focus-visible { outline-offset: -5px; outline-color: currentColor; }
+.filtros + .treinos { margin-top: 24px; } .treinos .linha h2 { font-size: 28px; } .treinos b { color: var(--tinta); }
+.nada { padding: 24px 0; border-top: 2px solid var(--tinta); }
+
+/* Resultado e histórico */
+.tempo-final { margin-bottom: 10px; } .tempo-final.recorde { width: fit-content; padding: 0 14px; margin-left: -4px; background: var(--preparo); }
+.frase { margin-bottom: 22px; max-width: 46ch; }
+.bloco { display: block; } td { vertical-align: top; }
+td:last-child small { font: 15px/1.4 Roboto, "Segoe UI", sans-serif; } td .melhor { color: #0b6b41; font-weight: 600; }
+.hist summary { grid-template-columns: 1fr auto; } .hist .apagar { min-height: 48px; margin-bottom: 20px; font-size: 18px; } .hist table { margin-bottom: 16px; }
+@media (max-width: 370px) { .filtro button { font-size: 16px; padding: 0 3px; } }

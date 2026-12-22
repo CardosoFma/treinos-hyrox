@@ -3,7 +3,7 @@ $raiz = $PSScriptRoot
 $l = New-Object Net.HttpListener
 $l.Prefixes.Add('http://localhost:8123/'); $l.Start()
 Write-Output 'Treinos HYROX em http://localhost:8123'
-$tipos = @{ '.html'='text/html; charset=utf-8'; '.css'='text/css; charset=utf-8'; '.js'='text/javascript; charset=utf-8'; '.jpg'='image/jpeg'; '.png'='image/png'; '.svg'='image/svg+xml'; '.webp'='image/webp' }
+$tipos = @{ '.html'='text/html; charset=utf-8'; '.css'='text/css; charset=utf-8'; '.js'='text/javascript; charset=utf-8'; '.jpg'='image/jpeg'; '.png'='image/png'; '.svg'='image/svg+xml'; '.webp'='image/webp'; '.webmanifest'='application/manifest+json' }
 while ($l.IsListening) {
   $c = $l.GetContext()
   try {
