@@ -1,0 +1,11 @@
+# Junta o app em um unico arquivo: treinos-hyrox.html
+$r = $PSScriptRoot
+$utf8 = New-Object Text.UTF8Encoding($false)
+function Read-Texto($n) { [IO.File]::ReadAllText((Join-Path $r $n), $utf8) }
+$h = Read-Texto 'index.html'
+$h = $h.Replace('<link rel="stylesheet" href="estilo.css">', "<style>`n" + (Read-Texto 'estilo.css') + '</style>')
+foreach ($j in 'figuras.js', 'dados.js', 'app.js') {
+  $h = $h.Replace("<script src=`"$j`"></script>", "<script>`n" + (Read-Texto $j) + '</script>')
+}
+[IO.File]::WriteAllText((Join-Path $r 'treinos-hyrox.html'), $h, $utf8)
+Write-Output 'Pronto: treinos-hyrox.html'
