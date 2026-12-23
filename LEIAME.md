@@ -3,7 +3,10 @@
 App de treinos com cronômetro, avisos de voz, imagens dos exercícios e histórico. Projeto pessoal, sem vínculo com a HYROX.
 
 - `dados.js`: exercícios e treinos
-- `figuras.js`: desenhos e movimento
+- `letras.js`: alfabeto e números próprios, com peso variável
+- `figuras.js`: mostra o boneco 3D em movimento ou parado
+- `figuras/`: imagens prontas do boneco. Para refazer: rode `ferramentas/receber.ps1`, abra `ferramentas/gerar.html` no servidor local, chame `gerar(Object.keys(EX3D))` no console, rode `ferramentas/atualizar-lista.sh` e mude o número de `FIG` em `sw.js`
+- `ferramentas/`: modelo 3D (`render.js`) e movimentos (`poses.js`)
 - `app.js`: telas, relógio, voz e histórico
 - `servidor.ps1`: abre o app em http://localhost:8123 para testes
 - `gerar-celular.ps1`: junta tudo em `treinos-hyrox.html`

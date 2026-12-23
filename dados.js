@@ -52,7 +52,7 @@ window.EXERCICIOS = {
   window.TREINOS = [
     // ---------- Iniciante ----------
     {
-      id: 'primeiro-circuito', nome: 'Primeiro circuito', nivel: 'Iniciante', local: 'Box',
+      id: 'primeiro-circuito', capa: 'avancoSaco', nome: 'Primeiro circuito', nivel: 'Iniciante', local: 'Box',
       resumo: 'Três rodadas curtas para aprender as estações sem carga alta.',
       equipamento: 'SkiErg, remo, kettlebells, sandbag, wall ball',
       passos: [
@@ -68,7 +68,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'conhecer-estacoes', nome: 'Conhecer as 8 estações', nivel: 'Iniciante', local: 'Box',
+      id: 'conhecer-estacoes', capa: 'wallBall', nome: 'Conhecer as 8 estações', nivel: 'Iniciante', local: 'Box',
       resumo: 'Um minuto em cada estação, na ordem da prova, com descanso igual. Foco na técnica.',
       equipamento: 'Todas as estações da prova',
       passos: [
@@ -81,7 +81,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'academia-base', nome: 'Base na academia', nivel: 'Iniciante', local: 'Academia',
+      id: 'academia-base', capa: 'swingHalter', nome: 'Base na academia', nivel: 'Iniciante', local: 'Academia',
       resumo: 'Movimentos simples com halteres e corridas curtas para criar base.',
       equipamento: 'Halteres e esteira ou espaço para correr',
       passos: [
@@ -95,7 +95,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'em-casa', nome: 'Em casa', nivel: 'Iniciante', local: 'Casa',
+      id: 'em-casa', capa: 'burpee', nome: 'Em casa', nivel: 'Iniciante', local: 'Casa',
       resumo: 'Intervalos de 40 segundos com 20 de descanso, usando só o peso do corpo.',
       equipamento: 'Nenhum',
       passos: [
@@ -110,7 +110,7 @@ window.EXERCICIOS = {
 
     // ---------- Intermediário ----------
     {
-      id: 'academia-simples', nome: 'Academia simples', nivel: 'Intermediário', local: 'Academia',
+      id: 'academia-simples', capa: 'agachamentoBarra', nome: 'Academia simples', nivel: 'Intermediário', local: 'Academia',
       resumo: 'Força com barra e depois um circuito com halteres que imita as estações da prova.',
       equipamento: 'Barra, anilhas, suporte, halteres e esteira ou espaço para correr',
       passos: [
@@ -132,7 +132,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'motor-academia', nome: 'Motor de academia', nivel: 'Intermediário', local: 'Academia',
+      id: 'motor-academia', capa: 'thrusterHalter', nome: 'Motor de academia', nivel: 'Intermediário', local: 'Academia',
       resumo: 'Cinco rodadas contra o relógio: corrida, thruster e caminhada com halteres.',
       equipamento: 'Halteres e esteira ou espaço para correr',
       passos: [
@@ -146,7 +146,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'meia-simulacao', nome: 'Meia simulação', nivel: 'Intermediário', local: 'Box',
+      id: 'meia-simulacao', capa: 'sledPull', nome: 'Meia simulação', nivel: 'Intermediário', local: 'Box',
       resumo: 'Quatro corridas de 1 km, cada uma seguida de uma estação da prova. Sem descanso programado.',
       equipamento: 'Trenó, corda, wall ball',
       passos: [
@@ -159,7 +159,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'prova-curta', nome: 'Prova curta', nivel: 'Intermediário', local: 'Box',
+      id: 'prova-curta', capa: 'corrida', nome: 'Prova curta', nivel: 'Intermediário', local: 'Box',
       resumo: 'As 8 estações na ordem oficial, com metade de cada distância.',
       equipamento: 'Todas as estações da prova',
       passos: [
@@ -176,7 +176,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'corrida-quebrada', nome: 'Corrida quebrada', nivel: 'Intermediário', local: 'Box',
+      id: 'corrida-quebrada', capa: 'corrida', nome: 'Corrida quebrada', nivel: 'Intermediário', local: 'Box',
       resumo: 'Tiros de 400 metros alternados com SkiErg e remo para manter o ritmo com o corpo cansado.',
       equipamento: 'SkiErg e remo',
       passos: [
@@ -189,7 +189,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'escada-casa', nome: 'Escada em casa', nivel: 'Intermediário', local: 'Casa',
+      id: 'escada-casa', capa: 'avanco', nome: 'Escada em casa', nivel: 'Intermediário', local: 'Casa',
       resumo: 'As repetições caem a cada rodada: 20, 16, 12, 8 e 4. Faça no menor tempo com boa técnica.',
       equipamento: 'Nenhum',
       passos: [
@@ -205,7 +205,7 @@ window.EXERCICIOS = {
 
     // ---------- Avançado ----------
     {
-      id: 'pernas-pesadas', nome: 'Pernas pesadas', nivel: 'Avançado', local: 'Box',
+      id: 'pernas-pesadas', capa: 'avancoSaco', nome: 'Pernas pesadas', nivel: 'Avançado', local: 'Box',
       resumo: 'Trenó e sandbag em sequência, com corrida logo antes. Prepara para a parte mais dura da prova.',
       equipamento: 'Trenó, corda, sandbag',
       passos: [
@@ -218,7 +218,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'corrida-sob-fadiga', nome: 'Corrida sob fadiga', nivel: 'Avançado', local: 'Box',
+      id: 'corrida-sob-fadiga', capa: 'wallBall', nome: 'Corrida sob fadiga', nivel: 'Avançado', local: 'Box',
       resumo: 'Cinco quilômetros divididos por wall balls e burpees. Tente manter igual o tempo das corridas.',
       equipamento: 'Wall ball',
       passos: [
@@ -230,7 +230,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'academia-forte', nome: 'Força e fôlego', nivel: 'Avançado', local: 'Academia',
+      id: 'academia-forte', capa: 'terra', nome: 'Força e fôlego', nivel: 'Avançado', local: 'Academia',
       resumo: 'Séries pesadas de barra e depois três rodadas longas de corrida com halteres.',
       equipamento: 'Barra, anilhas, suporte, halteres e esteira ou espaço para correr',
       passos: [
@@ -248,7 +248,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'casa-sem-tregua', nome: 'Casa sem trégua', nivel: 'Avançado', local: 'Casa',
+      id: 'casa-sem-tregua', capa: 'escalador', nome: 'Casa sem trégua', nivel: 'Avançado', local: 'Casa',
       resumo: 'Cinco rodadas de 45 segundos de trabalho com só 15 de descanso.',
       equipamento: 'Nenhum',
       passos: [
@@ -261,7 +261,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'simulacao-academia', nome: 'Simulação na academia', nivel: 'Avançado', local: 'Academia',
+      id: 'simulacao-academia', capa: 'avancoHalter', nome: 'Simulação na academia', nivel: 'Avançado', local: 'Academia',
       resumo: 'A estrutura da prova com 8 corridas de 1 km, trocando os aparelhos por barra e halteres.',
       equipamento: 'Barra, anilhas, suporte, halteres e esteira ou espaço para correr',
       passos: [
@@ -278,7 +278,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'simulacao-completa', nome: 'Simulação completa', nivel: 'Avançado', local: 'Box',
+      id: 'simulacao-completa', capa: 'burpeeSalto', nome: 'Simulação completa', nivel: 'Avançado', local: 'Box',
       resumo: 'A prova inteira: 8 corridas de 1 km e as 8 estações, na ordem e nas distâncias oficiais.',
       equipamento: 'Todas as estações da prova',
       passos: [

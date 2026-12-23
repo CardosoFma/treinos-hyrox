@@ -1,0 +1,6 @@
+<!DOCTYPE html><meta charset=utf-8><title>Prévia 3D</title><body style="margin:0;background:#0b3028;display:flex;flex-wrap:wrap"></body><script src="render.js"></script><script src="poses.js"></script>
+<script>
+window.erros=[]; window.pronto=0;
+window.folha=async(lista,n,passes,quais)=>{ document.body.querySelectorAll('div').forEach(e=>e.remove()); pronto=0; if(!window.R||R.n!==n) window.R=new Render(n);
+ for(const nome of lista){ try{ const F=quadros(nome), o=EX3D[nome], L=quais||(o.pes?[0,4]:[0,F.length-1]); for(const i of L){ const c=R.desenhar(F[i],o,passes); const d=document.createElement('div'); d.style.cssText='position:relative;width:'+n+'px;color:#fff;font:11px sans-serif'; const k=document.createElement('canvas'); k.width=k.height=n; k.getContext('2d').drawImage(c,0,0); d.append(k); const s=document.createElement('span'); s.style.cssText='position:absolute;left:4px;top:2px'; s.textContent=nome+' '+i; d.append(s); document.body.append(d); await new Promise(r=>setTimeout(r,5)); } }catch(e){ erros.push(nome+': '+String(e.message||e).slice(0,400)); } } pronto=1; };
+</script>
