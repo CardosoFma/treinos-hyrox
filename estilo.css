@@ -46,7 +46,7 @@ a { color: inherit; }
 .capa::after { content: ""; position: absolute; inset: auto 0 0; height: 31%; background: var(--sinal-fundo); }
 .capa .fundo { position: absolute; z-index: 1; left: 20px; right: 20px; top: calc(78px + env(safe-area-inset-top)); color: var(--sinal-fundo); }
 .capa .fundo .numero { height: auto; width: auto; max-width: 100%; max-height: 38svh; margin: 0 auto; height: 38svh; }
-.capa .movimento { position: absolute; z-index: 2; left: 50%; bottom: 25%; width: min(55svh, 500px); transform: translateX(-50%); }
+.capa .movimento { position: absolute; z-index: 2; left: 50%; bottom: 25%; width: min(52svh, 440px); transform: translateX(-50%); }
 .capa .texto { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; max-width: 720px; margin: 0 auto; padding: 0 20px 22px; }
 .capa h2 { --cap: 31px; margin: 10px 0 12px; }
 .capa .ir { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
@@ -58,6 +58,8 @@ a { color: inherit; }
 .dias { display: flex; gap: 2px; }
 .dias i { width: 23px; height: 28px; display: grid; place-items: center; font-style: normal; font-size: 13px; color: var(--nevoa); border-bottom: 2px solid transparent; }
 .dias .hoje { border-color: var(--giz); color: var(--giz); } .dias .feito { background: var(--sinal); color: var(--tinta); font-weight: 600; }
+.abrir-equip { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 76px; padding: 12px 0; border-bottom: 1px solid var(--fio); text-decoration: none; }
+.abrir-equip b { display: block; font-weight: 600; } .abrir-equip small { color: var(--nevoa); } .abrir-equip .icone { flex: none; color: var(--sinal); }
 .filtros { padding: 14px 0 6px; }
 .filtro { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; }
 .filtro::-webkit-scrollbar { display: none; }
@@ -73,6 +75,21 @@ a { color: inherit; }
 .treinos .perfil { margin-top: 16px; }
 .nada { padding: 26px 0; color: var(--nevoa); }
 @media (hover: hover) { .treinos a:hover .min { color: var(--sinal); } }
+
+.treinos .nota { color: #ff9478; margin-top: 4px; }
+.fora { border-top: 1px solid var(--fio); } .fora summary { min-height: 60px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--nevoa); list-style: none; } .fora summary::-webkit-details-marker { display: none; }
+
+/* ---------- Equipamentos ---------- */
+.ligacao { display: inline-block; min-height: 44px; padding: 10px 0; border: 0; background: none; color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+.conjuntos { margin-top: 18px; }
+.equip { min-width: 0; margin-top: 32px; padding: 0; border: 0; } .equip legend { --cap: 18px; padding: 0 0 12px; }
+.equip label { display: grid; grid-template-columns: 64px 1fr 30px; gap: 14px; align-items: center; min-height: 88px; padding: 8px 0; border-top: 1px solid var(--fio); cursor: pointer; }
+.equip b { font-weight: 600; } .equip small { display: block; color: var(--nevoa); }
+.equip input { appearance: none; -webkit-appearance: none; width: 30px; height: 30px; margin: 0; border: 2px solid var(--nevoa); border-radius: 3px; background: none; cursor: pointer; display: grid; place-items: center; }
+.equip input:checked { border-color: var(--sinal); background: var(--sinal); } .equip input:checked::after { content: ""; width: 8px; height: 15px; margin-top: -4px; border: solid var(--tinta); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+#conta { margin-bottom: 10px; text-align: center; font-variant-numeric: tabular-nums; } #sem-equip { margin-top: 20px; }
+.aviso { margin-top: 24px; padding: 14px 0 6px; border-top: 1px solid var(--fio); } .aviso b { font-weight: 600; } .aviso p + p { color: var(--nevoa); }
+.aviso ul { list-style: none; margin: 8px 0 4px; padding: 0; } .aviso li { padding: 5px 0; } .aviso small { display: block; color: var(--nevoa); }
 
 /* ---------- Detalhe e histórico ---------- */
 .detalhe { padding-top: calc(12px + env(safe-area-inset-top)); }

@@ -143,8 +143,8 @@ vec2 equip(vec3 p){
   halter(r,p,Q[0],Q[2]); halter(r,p,Q[1],Q[3]);
 #elif EQ==3
   halter(r,p,Q[0],Q[2]);
-#elif EQ==4
-  for(int i=0;i<2;i++){ vec3 q=p-Q[i]; vec3 b=q+vec3(0,15.,0); float d=el(b,vec3(8.9,8.7,8.9)); d=max(d,-(b.y+7.6)); 
+#elif EQ==4 || EQ==11
+  for(int i=0;i<(EQ==4?2:1);i++){ vec3 q=p-Q[i]; if(EQ==11){ vec3 c=-Q[2]; q=vec3(q.z,dot(q,c),dot(q.xy,vec2(c.y,-c.x))); } vec3 b=q+vec3(0,15.,0); float d=el(b,vec3(8.9,8.7,8.9)); d=max(d,-(b.y+7.6)); 
     vec3 h=q+vec3(0,5.2,0); vec2 t=vec2(length(vec2(h.x*.92,h.y))-5.2,h.z); d=un(d,length(t)-1.35,1.2); m(r,d,14.); m(r,max(abs(length(b.xy)-4.6)-.5,abs(abs(b.z)-7.55)-.35),11.); m(r,eixoCil(b,vec3(0),vec3(0,0,1),8.95,3.,.2),11.); }
 #elif EQ==5
   vec3 q=p-Q[0]; float z=abs(q.z); float d=rc(vec3(q.xy,z),vec3(0),vec3(-.4,-2.2,20.),8.3,7.2)-.35*ruido(q*.45)-.12*sin(q.z*1.1+q.x*.4); m(r,d,12.);
@@ -256,7 +256,7 @@ function ik(a, b, l, polo) {
   const e = V.n(d); let q = V.d(polo, V.k(e, V.p(polo, e))); q = V.n(q);
   return { meio: V.s(V.s(a, V.k(d, .5)), V.k(q, Math.sqrt(Math.max(0, l * l - D * D / 4)))), fim: b, q };
 }
-const EQS = { nada: 0, barra: 1, halteres: 2, halter: 3, kettlebell: 4, saco: 5, bola: 6, ski: 7, remo: 8, treno: 9, trenoCorda: 10 };
+const EQS = { nada: 0, barra: 1, halteres: 2, halter: 3, kettlebell: 4, saco: 5, bola: 6, ski: 7, remo: 8, treno: 9, trenoCorda: 10, kettlebellUm: 11 };
 
 function montar(p, o) {
   const y = v => 183 - v, t = p.t * RAD, H = [p.q[0], y(p.q[1]), 0], u = [Math.sin(t), Math.cos(t), 0], fr = [Math.cos(t), -Math.sin(t), 0];
@@ -293,6 +293,7 @@ function montar(p, o) {
   if (eq === 'barra') Q[0] = [meio[0], meio[1], 0];
   if (eq === 'halteres') Q = [G[0], G[1], U.HK[0], U.HK[1], z0, z0];
   if (eq === 'halter') { const a = V.n(V.s(U.HA[0], U.HA[1])); Q[0] = V.s([meio[0], meio[1], 0], V.k(a, 5)); Q[2] = a; }
+  if (eq === 'kettlebellUm') { const a = V.n(V.s(U.HA[0], U.HA[1])); Q[0] = [meio[0], meio[1], 0]; Q[2] = a; }
   if (eq === 'kettlebell') { Q[0] = G[0]; Q[1] = G[1]; }
   if (eq === 'saco') Q[0] = noTronco(-7.5, 49.5, 0);
   if (eq === 'bola') { const a = V.k(V.s(U.HA[0], U.HA[1]), .5), b = V.k(V.s(U.W[0], U.W[1]), .5); const m = [b[0] + a[0] * 6, b[1] + a[1] * 6 + 1, 0], w = p.voo || 0; Q[0] = [m[0] + (180 - m[0]) * w, m[1] + (166 - m[1]) * w + 14 * Math.sin(Math.PI * w), 0]; }

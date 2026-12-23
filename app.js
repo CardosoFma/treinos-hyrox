@@ -17,7 +17,10 @@
   let historico = guardado.ler('historico', []);
   let som = guardado.ler('som', true) !== false;
   let mover = guardado.ler('mover', !matchMedia('(prefers-reduced-motion: reduce)').matches) === true;
-  let filtro = guardado.ler('filtro', { local: '', nivel: '' });
+  let filtro = guardado.ler('filtro', { nivel: '' });
+  let equip = guardado.ler('equipamentos', null); // null: a pessoa ainda não escolheu
+  if (!Array.isArray(equip)) equip = null;
+  const originais = new Set(); // treinos em que a pessoa preferiu a versão sem trocas
 
   // ---------- Utilidades ----------
   const dur = p => p.seg || p.estimado || 0;
@@ -34,7 +37,10 @@
   const dataCurta = ms => new Date(ms).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
   const temMeta = t => t.passos.some(p => p.meta);
   // Registros comparáveis: mesmo treino, sem mudança na lista de passos
-  const registros = t => historico.filter(h => h.id === t.id && h.passos === t.passos.length);
+  const registros = t => historico.filter(h => h.id === t.id && h.passos === t.passos.length && Equip.assinatura(h.trocas) === Equip.assinatura(t.trocas));
+  const planoDe = t => equip ? Equip.plano(t, equip) : { estado: 'pronto', treino: t, faltam: [] };
+  const atual = t => originais.has(t.id) ? t : planoDe(t).treino;
+  const nomesDe = lista => Equip.juntar(lista.map(e => e.curto));
   const melhor = t => registros(t).filter(h => !h.pulou).reduce((m, h) => !m || h.total < m.total ? h : m, null);
   const parcialDe = (h, n) => { const x = h && h.parciais.find(p => p[0] === n); return x ? x[1] : 0; };
   // Silhueta do treino: largura é tempo, altura é esforço
@@ -149,12 +155,22 @@
   function retomavel() {
     const r = guardado.ler('sessao', null);
     if (!r) return null;
-    const t = TREINOS.find(x => x.id === r.id);
+    const base = TREINOS.find(x => x.id === r.id), t = base && Equip.versao(base, r.trocas);
     if (!t || r.passos !== t.passos.length || Date.now() - r.visto > DIA / 4) { guardado.apagar('sessao'); return null; }
     return { r, t };
   }
   const vezes = t => historico.filter(h => h.id === t.id).length;
-  const filtrados = () => TREINOS.filter(t => (!filtro.local || t.local === filtro.local) && (!filtro.nivel || t.nivel === filtro.nivel));
+  // Com equipamentos escolhidos: primeiro os que usam o que a pessoa tem, depois os adaptados e os só com o corpo
+  function filtrados() {
+    const planos = TREINOS.filter(t => !filtro.nivel || t.nivel === filtro.nivel).map(planoDe);
+    const ordem = p => p.estado === 'adaptado' ? 1 : Equip.usados(p.treino.passos).length ? 0 : 2;
+    return { pode: equip ? planos.filter(p => p.estado !== 'falta').sort((a, b) => ordem(a) - ordem(b)) : planos, falta: planos.filter(p => p.estado === 'falta') };
+  }
+  function menuEquip() {
+    const tem = equip && Equip.LISTA.filter(e => equip.includes(e.id)), n = tem ? tem.length : 0;
+    const txt = !equip ? 'Marque o que você tem e veja os treinos que dá para fazer' : !n ? 'Só o peso do corpo' : n > 3 ? `${tem.slice(0, 2).map(e => e.nome).join(', ')} e mais ${n - 2}` : Equip.juntar(tem.map((e, i) => i ? e.curto : e.nome));
+    return `<a class="abrir-equip" href="#/equipamentos"><span><b>${equip ? 'Seus equipamentos' : 'Quais equipamentos você tem?'}</b><small>${txt}</small></span>${icone('seguir')}</a>`;
+  }
   function destaque(v) {
     if (v) {
       const p = v.t.passos[Math.max(0, v.r.i - 1)];
@@ -163,10 +179,10 @@
         <div class="texto"><p>Treino interrompido no passo ${Math.max(1, v.r.i)} de ${v.t.passos.length}</p><h2>${Letras.html(v.t.nome, 20)}</h2>
         <div class="dupla"><button class="botao" id="retomar">Continuar</button><button class="botao vazio" id="descartar">Descartar</button></div></div></section>`;
     }
-    const lista = filtrados(), t = (lista.length ? lista : TREINOS).reduce((m, x) => vezes(x) < vezes(m) ? x : m);
+    const t = filtrados().pode.map(p => p.treino).reduce((m, x) => vezes(x) < vezes(m) ? x : m);
     return `<a class="capa estacao" href="#/treino/${t.id}"><div class="fundo">${Letras.numero(String(minutos(t)), 30)}</div>
       <div class="movimento" data-fig="${capa(t)}"><div class="tela"></div></div>
-      <div class="texto"><p>${historico.length ? 'Seu próximo treino' : 'Comece por aqui'}</p><h2>${Letras.html(t.nome, 20)}</h2>
+      <div class="texto"><p>${equip ? 'Sugestão para o que você tem' : historico.length ? 'Seu próximo treino' : 'Comece por aqui'}</p><h2>${Letras.html(t.nome, 20)}</h2>
       <p class="ir">${minutos(t)} minutos, ${t.nivel.toLowerCase()} ${icone('seguir')}</p></div></a>`;
   }
   function telaInicio() {
@@ -176,12 +192,11 @@
     tema('inicio', '#ff5a36');
     app.innerHTML = `<header class="cabeca"><h1>${Letras.html('Treinos HYROX', 19)}</h1><a class="redondo" href="#/historico" aria-label="Histórico">${icone('historico')}</a></header>
       <div id="capa">${destaque(v)}</div>
-      <div class="pagina">${semana()}
+      <div class="pagina">${semana()}${menuEquip()}
       <div class="filtros">
-        ${grupo('local', 'Local', [['', 'Todos'], ['Box', 'Box HYROX'], ['Academia', 'Academia'], ['Casa', 'Casa']])}
         ${grupo('nivel', 'Nível', [['', 'Todos'], ['Iniciante', 'Iniciante'], ['Intermediário', 'Médio'], ['Avançado', 'Avançado']])}
       </div>
-      <ul class="treinos" id="lista"></ul></div>`;
+      <div id="lista"></div></div>`;
     listar();
     app.querySelectorAll('.filtro button').forEach(b => b.onclick = () => {
       filtro[b.dataset.campo] = b.dataset.valor;
@@ -197,12 +212,51 @@
     animar();
   }
   function listar() {
-    $('lista').innerHTML = filtrados().map(t => {
+    const { pode, falta } = filtrados();
+    const item = ({ estado, treino: t, faltam }) => {
       const n = vezes(t), m = temMeta(t) && melhor(t);
       const feito = n ? `<p class="feito">Feito ${n} ${n > 1 ? 'vezes' : 'vez'}${m ? `, melhor tempo ${relogio(m.total)}` : ''}</p>` : '';
+      const k = Object.keys(t.trocas || {}).length;
+      const nota = estado === 'falta' ? `<p class="nota">${faltam.length > 1 ? 'Faltam' : 'Falta'} ${nomesDe(faltam)}</p>` : k ? `<p class="nota">Adaptado com ${k} ${k > 1 ? 'trocas' : 'troca'}</p>` : '';
       return `<li><a href="#/treino/${t.id}"><span class="min"><span class="sr">${minutos(t)} minutos</span>${Letras.numero(String(minutos(t)), 14)}</span>
-        <div><h2>${Letras.html(t.nome, 18)}</h2><p>${t.nivel}. ${t.resumo}</p>${feito}${perfil(t.passos)}</div></a></li>`;
-    }).join('') || '<li class="nada">Nenhum treino com esses filtros.</li>';
+        <div><h2>${Letras.html(t.nome, 18)}</h2><p>${t.nivel}. ${t.resumo}</p>${nota}${feito}${perfil(t.passos)}</div></a></li>`;
+    };
+    const lista = l => `<ul class="treinos">${l.map(item).join('')}</ul>`;
+    $('lista').innerHTML = lista(pode) + (falta.length ? `<details class="fora"><summary>${falta.length > 1 ? `Outros ${falta.length} treinos pedem` : 'Outro treino pede'} mais equipamento</summary>${lista(falta)}</details>` : '');
+  }
+
+  // ---------- Equipamentos ----------
+  function telaEquip() {
+    tema('equipamentos', '#0b3028');
+    const marcados = new Set(equip || []);
+    const grupos = [...new Set(Equip.LISTA.map(e => e.grupo))];
+    app.innerHTML = `<div class="pagina detalhe">
+      <a class="redondo" href="#/" aria-label="Todos os treinos">${icone('voltar')}</a>
+      <div class="abre"><h1>${Letras.html('Seus equipamentos', 22)}</h1><p class="sub">Marque o que você tem. Se faltar algo, o app troca por um exercício parecido quando dá.</p></div>
+      <div class="filtro conjuntos" role="group" aria-label="Marcar de uma vez">${Equip.CONJUNTOS.map((c, i) => `<button type="button" data-i="${i}">${c.nome}</button>`).join('')}</div>
+      ${grupos.map(g => `<fieldset class="equip"><legend>${Letras.html(g, 17)}</legend>${Equip.LISTA.filter(e => e.grupo === g).map(e =>
+        `<label><span class="mini">${desenhoCapa(e.figura)}</span><span><b>${e.nome}</b>${e.nota ? `<small>${e.nota}</small>` : ''}</span><input type="checkbox" value="${e.id}"></label>`).join('')}</fieldset>`).join('')}
+      <button type="button" class="ligacao" id="sem-equip" hidden>Não filtrar por equipamento</button>
+      <div class="rodape"><p id="conta" role="status"></p><button class="botao" id="ver">Ver treinos sugeridos</button></div></div>`;
+    const caixas = [...app.querySelectorAll('.equip input')], botoes = [...app.querySelectorAll('.conjuntos button')];
+    const mostrar = () => {
+      const lista = [...marcados], planos = TREINOS.map(t => Equip.plano(t, lista)), n = e => planos.filter(p => p.estado === e).length, a = n('adaptado');
+      caixas.forEach(c => { c.checked = marcados.has(c.value); });
+      botoes.forEach((b, i) => { const { itens } = Equip.CONJUNTOS[i]; b.setAttribute('aria-pressed', !!equip && itens.length === marcados.size && itens.every(x => marcados.has(x))); });
+      $('conta').textContent = `${n('pronto')} treinos prontos${a ? ` e ${a} ${a > 1 ? 'adaptados' : 'adaptado'}` : ''}`;
+      $('sem-equip').hidden = !equip;
+    };
+    const salvar = () => {
+      equip = Equip.LISTA.map(e => e.id).filter(id => marcados.has(id));
+      originais.clear();
+      guardado.gravar('equipamentos', equip);
+      mostrar();
+    };
+    caixas.forEach(c => c.onchange = () => { marcados[c.checked ? 'add' : 'delete'](c.value); salvar(); });
+    botoes.forEach((b, i) => b.onclick = () => { marcados.clear(); Equip.CONJUNTOS[i].itens.forEach(x => marcados.add(x)); salvar(); });
+    $('ver').onclick = () => { salvar(); location.hash = '#/'; };
+    $('sem-equip').onclick = () => { equip = null; originais.clear(); guardado.apagar('equipamentos'); location.hash = '#/'; };
+    mostrar();
   }
 
   // ---------- Detalhe ----------
@@ -225,7 +279,18 @@
     });
     return juntos;
   }
-  function telaDetalhe(t) {
+  // Diz o que foi trocado ou o que falta, e deixa a pessoa escolher a versão
+  function avisoEquip(base) {
+    const { estado, treino, faltam } = planoDe(base);
+    if (estado === 'pronto') return '';
+    const mudar = '<a class="ligacao" href="#/equipamentos">Mudar equipamentos</a>';
+    if (estado === 'falta') return `<section class="aviso"><p><b>${faltam.length > 1 ? 'Faltam' : 'Falta'} ${nomesDe(faltam)}</b></p><p>Este treino depende disso, então ele aparece na versão original.</p>${mudar}</section>`;
+    if (originais.has(base.id)) return `<section class="aviso"><p><b>Versão original</b></p><p>Pede ${nomesDe(faltam)}.</p><button type="button" class="ligacao" id="trocar-versao">Usar a versão adaptada</button></section>`;
+    return `<section class="aviso"><p><b>Adaptado ao que você tem</b></p><ul>${Object.entries(treino.trocas).map(([de, para]) => `<li>${EX[para].nome} <small>no lugar de ${EX[de].nome}</small></li>`).join('')}</ul>
+      <button type="button" class="ligacao" id="trocar-versao">Ver a versão original</button></section>`;
+  }
+  function telaDetalhe(base) {
+    const t = atual(base);
     const item = p => {
       const ex = EX[p.ex];
       if (ex.tipo === 'descanso') return `<div class="pausa"><span>Descanso</span><span>${alvo(p)}</span></div>`;
@@ -237,13 +302,14 @@
     app.innerHTML = `<div class="pagina detalhe">
       <a class="redondo" href="#/" aria-label="Todos os treinos">${icone('voltar')}</a>
       <div class="abre"><h1>${Letras.html(t.nome, 22)}</h1><p class="sub">${t.resumo}</p></div>
-      ${perfil(t.passos, 'grande')}
+      ${avisoEquip(base)}${perfil(t.passos, 'grande')}
       <dl class="dados"><div><dt>Duração</dt><dd>${minutos(t)} min</dd></div><div><dt>Nível</dt><dd>${t.nivel}</dd></div>
       ${m ? `<div><dt>Seu melhor</dt><dd>${relogio(m.total)}</dd></div>` : ''}${u ? `<div><dt>Última vez</dt><dd>${relogio(u.total)}, ${dataCurta(u.quando)}</dd></div>` : ''}
-      <div class="largo"><dt>Equipamento</dt><dd>${t.equipamento}</dd></div></dl>
+      <div class="largo"><dt>Equipamento</dt><dd>${Equip.juntar(Equip.usados(t.passos).map((e, i) => i ? e.curto : e.nome)) || 'Nenhum'}</dd></div></dl>
       ${grupos(t).map(g => `<section class="seq"><h2>${Letras.html(g.titulo, 17)}</h2>${g.entre ? `<p class="sub">${falaTempo(g.entre)} de descanso entre as rodadas</p>` : ''}${g.passos.map(item).join('')}</section>`).join('')}
       <div class="rodape"><button class="botao" id="iniciar">Iniciar treino</button></div>
     </div>`;
+    if ($('trocar-versao')) $('trocar-versao').onclick = () => { if (!originais.delete(base.id)) originais.add(base.id); telaDetalhe(base); };
     $('iniciar').onclick = () => { ligarAudio(); location.hash = `#/treino/${t.id}/agora`; };
     app.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => { if (d.open) animar(); }));
     animar();
@@ -265,7 +331,7 @@
   }
   function salvarSessao() {
     S.visto = Date.now();
-    guardado.gravar('sessao', { id: S.treino.id, passos: S.treino.passos.length, i: S.i, inicio: S.inicio, zero: S.zero, parciais: S.parciais, visto: S.pausa || S.visto });
+    guardado.gravar('sessao', { id: S.treino.id, trocas: S.treino.trocas, passos: S.treino.passos.length, i: S.i, inicio: S.inicio, zero: S.zero, parciais: S.parciais, visto: S.pausa || S.visto });
   }
   function encerrar() {
     if (!S) return;
@@ -407,7 +473,7 @@
   function concluir(quando) {
     const { treino, parciais, zero, antes } = S;
     const total = Math.round((quando - zero) / 1000), rec = melhor(treino);
-    const reg = { id: treino.id, nome: treino.nome, quando, total, passos: treino.passos.length, pulou: parciais.some(p => p.pulou), parciais: parciais.map(p => [p.n, p.seg]) };
+    const reg = { id: treino.id, nome: treino.nome, trocas: treino.trocas, quando, total, passos: treino.passos.length, pulou: parciais.some(p => p.pulou), parciais: parciais.map(p => [p.n, p.seg]) };
     encerrar();
     if (dialogo.open) dialogo.close();
     historico.unshift(reg);
@@ -490,9 +556,9 @@
       <p class="sub">${historico.length ? `${historico.length} ${historico.length > 1 ? 'treinos' : 'treino'}, ${falaTempo(Math.max(60, Math.round(soma / 60) * 60))} no total. Os registros ficam só neste aparelho.` : 'Nenhum treino ainda. Quando você concluir um, ele aparece aqui com o tempo e as parciais.'}</p></div>
       ${historico.length ? '' : '<a class="botao" href="#/">Escolher um treino</a>'}
       <div class="seq hist">${historico.map(h => {
-        const t = TREINOS.find(x => x.id === h.id && x.passos.length === h.passos);
+        const base = TREINOS.find(x => x.id === h.id && x.passos.length === h.passos), t = base && Equip.versao(base, h.trocas);
         const rec = t && temMeta(t) && melhor(t) === h;
-        return `<details><summary><span><b>${h.nome}</b><small>${dataCurta(h.quando)}</small>${rec ? '<small class="melhor">Seu melhor tempo</small>' : ''}</span><span class="grande"><span class="sr">${relogio(h.total)}</span>${Letras.numero(relogio(h.total), 15)}</span></summary>
+        return `<details><summary><span><b>${h.nome}</b><small>${dataCurta(h.quando)}${h.trocas ? ', versão adaptada' : ''}</small>${rec ? '<small class="melhor">Seu melhor tempo</small>' : ''}</span><span class="grande"><span class="sr">${relogio(h.total)}</span>${Letras.numero(relogio(h.total), 15)}</span></summary>
           ${t ? linhas(t, h.parciais) : '<p>Este treino mudou desde então, e as parciais não estão mais disponíveis.</p>'}
           <button class="botao vazio apagar" data-quando="${h.quando}">Apagar registro</button></details>`;
       }).join('')}</div></div>`;
@@ -525,12 +591,13 @@
     const [, pagina, id, agora] = location.hash.split('/');
     const t = TREINOS.find(x => x.id === id);
     if (S) { // botão voltar do celular durante o treino
-      if (!(agora && t === S.treino)) { history.pushState(null, '', `#/treino/${S.treino.id}/agora`); pedirSaida(); }
+      if (!(agora && t && t.id === S.treino.id)) { history.pushState(null, '', `#/treino/${S.treino.id}/agora`); pedirSaida(); }
       return;
     }
     if (dialogo.open) dialogo.close();
     if (pagina === 'historico') telaHistorico();
-    else if (t && agora) iniciar(t);
+    else if (pagina === 'equipamentos') telaEquip();
+    else if (t && agora) iniciar(atual(t));
     else if (t) telaDetalhe(t);
     else telaInicio();
     scrollTo(0, 0);

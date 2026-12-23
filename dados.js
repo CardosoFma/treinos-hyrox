@@ -26,6 +26,10 @@ window.EXERCICIOS = {
   farmersHalter:    { nome: 'Caminhada com halteres', tipo: 'estacao', desenho: 'farmersHalter', legendas: ['Braços estendidos', 'Passos rápidos'], dica: 'Peito aberto e passos curtos. Faça ida e volta se faltar espaço.' },
   avancoHalter:     { nome: 'Avanço com halteres', tipo: 'estacao', desenho: 'avancoHalter', legendas: ['Em pé', 'Joelho perto do chão'], dica: 'Alterne as pernas e mantenha o tronco reto.' },
   swingHalter:      { nome: 'Swing com halter', tipo: 'estacao', desenho: 'swingHalter', legendas: ['Quadril para trás', 'Estenda o quadril'], dica: 'A força vem do quadril. Os braços só acompanham.' },
+  swingKettlebell:   { nome: 'Swing com kettlebell', tipo: 'estacao', desenho: 'swingKettlebell', legendas: ['Quadril para trás', 'Estenda o quadril'], dica: 'A força vem do quadril. Os braços só acompanham.' },
+  agachamentoHalter: { nome: 'Agachamento com halteres', tipo: 'estacao', desenho: 'agachamentoHalter', legendas: ['Halteres ao lado', 'Quadril para trás'], dica: 'Peito aberto e calcanhares no chão.' },
+  terraHalter:       { nome: 'Terra com halteres', tipo: 'estacao', desenho: 'terraHalter', legendas: ['Halteres junto à canela', 'Fique em pé'], dica: 'Costas retas do começo ao fim. Desça só até onde conseguir manter a posição.' },
+  remadaHalter:      { nome: 'Remada com halteres', tipo: 'estacao', desenho: 'remadaHalter', legendas: ['Braços estendidos', 'Puxe ao quadril'], dica: 'Tronco parado. Leve os cotovelos para trás, sem dar impulso.' },
   descanso:    { nome: 'Descanso', tipo: 'descanso' }
 };
 
@@ -45,16 +49,14 @@ window.EXERCICIOS = {
     return r;
   };
 
-  // local: 'Box' (equipamento da prova), 'Academia' (barra e halteres) ou 'Casa' (peso do corpo)
   const SUA = 'Carga da sua categoria';
   const bloco = (nome, p) => ({ ...p, rodada: nome });
 
   window.TREINOS = [
     // ---------- Iniciante ----------
     {
-      id: 'primeiro-circuito', capa: 'avancoSaco', nome: 'Primeiro circuito', nivel: 'Iniciante', local: 'Box',
+      id: 'primeiro-circuito', capa: 'avancoSaco', nome: 'Primeiro circuito', nivel: 'Iniciante',
       resumo: 'Três rodadas curtas para aprender as estações sem carga alta.',
-      equipamento: 'SkiErg, remo, kettlebells, sandbag, wall ball',
       passos: [
         t('trote', 180),
         ...rodadas(3, [
@@ -68,9 +70,8 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'conhecer-estacoes', capa: 'wallBall', nome: 'Conhecer as 8 estações', nivel: 'Iniciante', local: 'Box',
+      id: 'conhecer-estacoes', capa: 'wallBall', nome: 'Conhecer as 8 estações', nivel: 'Iniciante',
       resumo: 'Um minuto em cada estação, na ordem da prova, com descanso igual. Foco na técnica.',
-      equipamento: 'Todas as estações da prova',
       passos: [
         t('trote', 240),
         t('ski', 60, 'Ritmo leve'), d(60), t('sledPush', 60, 'Trenó leve'), d(60),
@@ -81,9 +82,8 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'academia-base', capa: 'swingHalter', nome: 'Base na academia', nivel: 'Iniciante', local: 'Academia',
+      id: 'academia-base', capa: 'swingHalter', nome: 'Base na academia', nivel: 'Iniciante',
       resumo: 'Movimentos simples com halteres e corridas curtas para criar base.',
-      equipamento: 'Halteres e esteira ou espaço para correr',
       passos: [
         t('trote', 180),
         ...rodadas(3, [
@@ -95,9 +95,8 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'em-casa', capa: 'burpee', nome: 'Em casa', nivel: 'Iniciante', local: 'Casa',
+      id: 'em-casa', capa: 'burpee', nome: 'Em casa', nivel: 'Iniciante',
       resumo: 'Intervalos de 40 segundos com 20 de descanso, usando só o peso do corpo.',
-      equipamento: 'Nenhum',
       passos: [
         t('caminhada', 90),
         ...rodadas(3, [
@@ -110,9 +109,8 @@ window.EXERCICIOS = {
 
     // ---------- Intermediário ----------
     {
-      id: 'academia-simples', capa: 'agachamentoBarra', nome: 'Academia simples', nivel: 'Intermediário', local: 'Academia',
+      id: 'academia-simples', capa: 'agachamentoBarra', nome: 'Academia simples', nivel: 'Intermediário',
       resumo: 'Força com barra e depois um circuito com halteres que imita as estações da prova.',
-      equipamento: 'Barra, anilhas, suporte, halteres e esteira ou espaço para correr',
       passos: [
         t('trote', 180), t('agachamento', 45), t('avanco', 45),
         ...rodadas(3, [
@@ -132,9 +130,8 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'motor-academia', capa: 'thrusterHalter', nome: 'Motor de academia', nivel: 'Intermediário', local: 'Academia',
+      id: 'motor-academia', capa: 'thrusterHalter', nome: 'Motor de academia', nivel: 'Intermediário',
       resumo: 'Cinco rodadas contra o relógio: corrida, thruster e caminhada com halteres.',
-      equipamento: 'Halteres e esteira ou espaço para correr',
       passos: [
         t('trote', 240),
         ...rodadas(5, [
@@ -146,9 +143,8 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'meia-simulacao', capa: 'sledPull', nome: 'Meia simulação', nivel: 'Intermediário', local: 'Box',
+      id: 'meia-simulacao', capa: 'sledPull', nome: 'Meia simulação', nivel: 'Intermediário',
       resumo: 'Quatro corridas de 1 km, cada uma seguida de uma estação da prova. Sem descanso programado.',
-      equipamento: 'Trenó, corda, wall ball',
       passos: [
         t('trote', 300),
         m('corrida', '1 quilômetro', 345), m('sledPush', '50 metros', 180, SUA),
@@ -159,9 +155,8 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'prova-curta', capa: 'corrida', nome: 'Prova curta', nivel: 'Intermediário', local: 'Box',
+      id: 'prova-curta', capa: 'corrida', nome: 'Prova curta', nivel: 'Intermediário',
       resumo: 'As 8 estações na ordem oficial, com metade de cada distância.',
-      equipamento: 'Todas as estações da prova',
       passos: [
         t('trote', 300),
         m('corrida', '500 metros', 165), m('ski', '500 metros', 135),
@@ -176,9 +171,8 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'corrida-quebrada', capa: 'corrida', nome: 'Corrida quebrada', nivel: 'Intermediário', local: 'Box',
+      id: 'corrida-quebrada', capa: 'corrida', nome: 'Corrida quebrada', nivel: 'Intermediário',
       resumo: 'Tiros de 400 metros alternados com SkiErg e remo para manter o ritmo com o corpo cansado.',
-      equipamento: 'SkiErg e remo',
       passos: [
         t('trote', 300),
         ...rodadas(4, [
@@ -189,9 +183,8 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'escada-casa', capa: 'avanco', nome: 'Escada em casa', nivel: 'Intermediário', local: 'Casa',
+      id: 'escada-casa', capa: 'avanco', nome: 'Escada em casa', nivel: 'Intermediário',
       resumo: 'As repetições caem a cada rodada: 20, 16, 12, 8 e 4. Faça no menor tempo com boa técnica.',
-      equipamento: 'Nenhum',
       passos: [
         t('caminhada', 120),
         ...[20, 16, 12, 8, 4].flatMap(n => [
@@ -205,9 +198,8 @@ window.EXERCICIOS = {
 
     // ---------- Avançado ----------
     {
-      id: 'pernas-pesadas', capa: 'avancoSaco', nome: 'Pernas pesadas', nivel: 'Avançado', local: 'Box',
+      id: 'pernas-pesadas', capa: 'avancoSaco', nome: 'Pernas pesadas', nivel: 'Avançado',
       resumo: 'Trenó e sandbag em sequência, com corrida logo antes. Prepara para a parte mais dura da prova.',
-      equipamento: 'Trenó, corda, sandbag',
       passos: [
         t('trote', 300),
         ...rodadas(4, [
@@ -218,9 +210,8 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'corrida-sob-fadiga', capa: 'wallBall', nome: 'Corrida sob fadiga', nivel: 'Avançado', local: 'Box',
+      id: 'corrida-sob-fadiga', capa: 'wallBall', nome: 'Corrida sob fadiga', nivel: 'Avançado',
       resumo: 'Cinco quilômetros divididos por wall balls e burpees. Tente manter igual o tempo das corridas.',
-      equipamento: 'Wall ball',
       passos: [
         t('trote', 300),
         ...rodadas(5, [
@@ -230,9 +221,8 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'academia-forte', capa: 'terra', nome: 'Força e fôlego', nivel: 'Avançado', local: 'Academia',
+      id: 'academia-forte', capa: 'terra', nome: 'Força e fôlego', nivel: 'Avançado',
       resumo: 'Séries pesadas de barra e depois três rodadas longas de corrida com halteres.',
-      equipamento: 'Barra, anilhas, suporte, halteres e esteira ou espaço para correr',
       passos: [
         t('trote', 240), t('agachamento', 45), t('avanco', 45),
         ...rodadas(4, [
@@ -248,9 +238,8 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'casa-sem-tregua', capa: 'escalador', nome: 'Casa sem trégua', nivel: 'Avançado', local: 'Casa',
+      id: 'casa-sem-tregua', capa: 'escalador', nome: 'Casa sem trégua', nivel: 'Avançado',
       resumo: 'Cinco rodadas de 45 segundos de trabalho com só 15 de descanso.',
-      equipamento: 'Nenhum',
       passos: [
         t('caminhada', 90), t('joelhoAlto', 45),
         ...rodadas(5, [
@@ -261,9 +250,8 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'simulacao-academia', capa: 'avancoHalter', nome: 'Simulação na academia', nivel: 'Avançado', local: 'Academia',
+      id: 'simulacao-academia', capa: 'avancoHalter', nome: 'Simulação na academia', nivel: 'Avançado',
       resumo: 'A estrutura da prova com 8 corridas de 1 km, trocando os aparelhos por barra e halteres.',
-      equipamento: 'Barra, anilhas, suporte, halteres e esteira ou espaço para correr',
       passos: [
         t('trote', 300),
         m('corridaAcademia', '1 quilômetro', 315), m('swingHalter', '60 repetições', 150, 'Carga moderada'),
@@ -278,9 +266,8 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'simulacao-completa', capa: 'burpeeSalto', nome: 'Simulação completa', nivel: 'Avançado', local: 'Box',
+      id: 'simulacao-completa', capa: 'burpeeSalto', nome: 'Simulação completa', nivel: 'Avançado',
       resumo: 'A prova inteira: 8 corridas de 1 km e as 8 estações, na ordem e nas distâncias oficiais.',
-      equipamento: 'Todas as estações da prova',
       passos: [
         t('trote', 300),
         m('corrida', '1 quilômetro', 315), m('ski', '1000 metros', 270),
