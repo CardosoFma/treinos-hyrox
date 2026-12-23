@@ -17,9 +17,12 @@
   let historico = guardado.ler('historico', []);
   let som = guardado.ler('som', true) !== false;
   let mover = guardado.ler('mover', !matchMedia('(prefers-reduced-motion: reduce)').matches) === true;
-  let filtro = guardado.ler('filtro', { nivel: '' });
+  let filtro = { nivel: '', foco: '', ...guardado.ler('filtro', {}) };
   let equip = guardado.ler('equipamentos', null); // null: a pessoa ainda não escolheu
   if (!Array.isArray(equip)) equip = null;
+  let plano = guardado.ler('plano', null); // plano de evolução, montado em plano.js
+  if (!plano || !Array.isArray(plano.lista) || plano.lista.some(s => s.sessoes.some(x => !TREINOS.some(t => t.id === x.id)))) plano = null;
+  const salvarPlano = () => plano ? guardado.gravar('plano', plano) : guardado.apagar('plano');
   const originais = new Set(); // treinos em que a pessoa preferiu a versão sem trocas
 
   // ---------- Utilidades ----------
@@ -37,7 +40,7 @@
   const dataCurta = ms => new Date(ms).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
   const temMeta = t => t.passos.some(p => p.meta);
   // Registros comparáveis: mesmo treino, sem mudança na lista de passos
-  const registros = t => historico.filter(h => h.id === t.id && h.passos === t.passos.length && Equip.assinatura(h.trocas) === Equip.assinatura(t.trocas));
+  const registros = t => historico.filter(h => h.id === t.id && (h.volume || 0) === (t.volume || 0) && h.passos === t.passos.length && Equip.assinatura(h.trocas) === Equip.assinatura(t.trocas));
   const planoDe = t => equip ? Equip.plano(t, equip) : { estado: 'pronto', treino: t, faltam: [] };
   const atual = t => originais.has(t.id) ? t : planoDe(t).treino;
   const nomesDe = lista => Equip.juntar(lista.map(e => e.curto));
@@ -155,14 +158,14 @@
   function retomavel() {
     const r = guardado.ler('sessao', null);
     if (!r) return null;
-    const base = TREINOS.find(x => x.id === r.id), t = base && Equip.versao(base, r.trocas);
+    const base = Plano.achar(r.id + '~' + (r.volume || 0)), t = base && Equip.versao(base, r.trocas);
     if (!t || r.passos !== t.passos.length || Date.now() - r.visto > DIA / 4) { guardado.apagar('sessao'); return null; }
     return { r, t };
   }
   const vezes = t => historico.filter(h => h.id === t.id).length;
   // Com equipamentos escolhidos: primeiro os que usam o que a pessoa tem, depois os adaptados e os só com o corpo
   function filtrados() {
-    const planos = TREINOS.filter(t => !filtro.nivel || t.nivel === filtro.nivel).map(planoDe);
+    const planos = TREINOS.filter(t => (!filtro.nivel || t.nivel === filtro.nivel) && (!filtro.foco || t.foco === filtro.foco)).map(planoDe);
     const ordem = p => p.estado === 'adaptado' ? 1 : Equip.usados(p.treino.passos).length ? 0 : 2;
     return { pode: equip ? planos.filter(p => p.estado !== 'falta').sort((a, b) => ordem(a) - ordem(b)) : planos, falta: planos.filter(p => p.estado === 'falta') };
   }
@@ -179,11 +182,33 @@
         <div class="texto"><p>Treino interrompido no passo ${Math.max(1, v.r.i)} de ${v.t.passos.length}</p><h2>${Letras.html(v.t.nome, 20)}</h2>
         <div class="dupla"><button class="botao" id="retomar">Continuar</button><button class="botao vazio" id="descartar">Descartar</button></div></div></section>`;
     }
-    const t = filtrados().pode.map(p => p.treino).reduce((m, x) => vezes(x) < vezes(m) ? x : m);
-    return `<a class="capa estacao" href="#/treino/${t.id}"><div class="fundo">${Letras.numero(String(minutos(t)), 30)}</div>
+    const p = plano && Plano.proxima(plano, new Date(), equip);
+    const t = p ? p.treino : sugerido();
+    return `<a class="capa estacao" href="#/treino/${Plano.ref(t)}"><div class="fundo">${Letras.numero(String(minutos(t)), 30)}</div>
       <div class="movimento" data-fig="${capa(t)}"><div class="tela"></div></div>
-      <div class="texto"><p>${equip ? 'Sugestão para o que você tem' : historico.length ? 'Seu próximo treino' : 'Comece por aqui'}</p><h2>${Letras.html(t.nome, 20)}</h2>
+      <div class="texto"><p>${p ? `${quandoE(p.data)} no seu plano` : equip ? 'Sugestão para o que você tem' : historico.length ? 'Seu próximo treino' : 'Comece por aqui'}</p><h2>${Letras.html(t.nome, 20)}</h2>
       <p class="ir">${minutos(t)} minutos, ${t.nivel.toLowerCase()} ${icone('seguir')}</p></div></a>`;
+  }
+  // Sem plano: o treino menos feito, sem passar do nível em que a pessoa está
+  function sugerido() {
+    const pode = filtrados().pode.map(p => p.treino), nivelDe = h => { const t = TREINOS.find(x => x.id === h.id); return t ? Plano.NIVEIS.indexOf(t.nivel) : 0; };
+    const alto = historico.reduce((m, h) => Math.max(m, nivelDe(h)), 0), feitos = historico.filter(h => nivelDe(h) === alto).length;
+    const teto = filtro.nivel ? 2 : alto + (feitos >= 6 ? 1 : 0), ate = pode.filter(t => Plano.NIVEIS.indexOf(t.nivel) <= teto && (t.foco !== 'leve' || filtro.foco));
+    return (ate.length ? ate : pode.length ? pode : TREINOS).reduce((m, x) => vezes(x) < vezes(m) ? x : m);
+  }
+  const DIAS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+  function quandoE(data) {
+    const n = Math.round((data - Plano.somar(new Date(), 0)) / DIA);
+    return n < 0 ? 'Ficou para trás' : n === 0 ? 'Hoje' : n === 1 ? 'Amanhã' : n < 7 ? DIAS[Plano.diaDe(data)] : dataCurta(data).replace(/^./, l => l.toUpperCase());
+  }
+  function menuPlano() {
+    let titulo = 'Crie seu plano de evolução', txt = 'Um treino para cada dia, com mais trabalho a cada semana';
+    if (plano) {
+      const c = Plano.atual(plano, new Date()), fim = c >= plano.total, sem = !fim && plano.lista[c], n = sem ? sem.sessoes.filter((_, i) => plano.feitas[`${c}-${i}`]).length : 0;
+      titulo = fim ? 'Plano concluído' : `Seu plano: semana ${c + 1} de ${plano.total}`;
+      txt = fim ? 'Veja como foi e monte o próximo' : `${Plano.FASES[sem.fase].nome}, ${n} de ${sem.sessoes.length} ${sem.sessoes.length === 1 ? 'treino feito' : 'treinos feitos'}`;
+    }
+    return `<a class="abrir-equip" href="#/plano"><span><b>${titulo}</b><small>${txt}</small></span>${icone('seguir')}</a>`;
   }
   function telaInicio() {
     const v = retomavel();
@@ -192,9 +217,10 @@
     tema('inicio', '#ff5a36');
     app.innerHTML = `<header class="cabeca"><h1>${Letras.html('Treinos HYROX', 19)}</h1><a class="redondo" href="#/historico" aria-label="Histórico">${icone('historico')}</a></header>
       <div id="capa">${destaque(v)}</div>
-      <div class="pagina">${semana()}${menuEquip()}
+      <div class="pagina">${semana()}${menuPlano()}${menuEquip()}
       <div class="filtros">
-        ${grupo('nivel', 'Nível', [['', 'Todos'], ['Iniciante', 'Iniciante'], ['Intermediário', 'Médio'], ['Avançado', 'Avançado']])}
+        ${grupo('nivel', 'Nível', [['', 'Todos os níveis'], ['Iniciante', 'Iniciante'], ['Intermediário', 'Médio'], ['Avançado', 'Avançado']])}
+        ${grupo('foco', 'Tipo de treino', [['', 'Todos os tipos'], ['forca', 'Força'], ['corrida', 'Corrida e fôlego'], ['estacoes', 'Estações'], ['circuito', 'Circuito'], ['simulacao', 'Simulação'], ['leve', 'Leve']])}
       </div>
       <div id="lista"></div></div>`;
     listar();
@@ -206,7 +232,7 @@
       if (!v) { $('capa').innerHTML = destaque(); animar(); }
     });
     if (v) {
-      $('retomar').onclick = () => { ligarAudio(); iniciar(v.t, v.r); history.pushState(null, '', `#/treino/${v.t.id}/agora`); };
+      $('retomar').onclick = () => { ligarAudio(); iniciar(v.t, v.r); history.pushState(null, '', `#/treino/${Plano.ref(v.t)}/agora`); };
       $('descartar').onclick = () => { guardado.apagar('sessao'); telaInicio(); };
     }
     animar();
@@ -222,7 +248,7 @@
         <div><h2>${Letras.html(t.nome, 18)}</h2><p>${t.nivel}. ${t.resumo}</p>${nota}${feito}${perfil(t.passos)}</div></a></li>`;
     };
     const lista = l => `<ul class="treinos">${l.map(item).join('')}</ul>`;
-    $('lista').innerHTML = lista(pode) + (falta.length ? `<details class="fora"><summary>${falta.length > 1 ? `Outros ${falta.length} treinos pedem` : 'Outro treino pede'} mais equipamento</summary>${lista(falta)}</details>` : '');
+    $('lista').innerHTML = (pode.length ? lista(pode) : `<p class="nada">Nenhum treino deste tipo cabe no que você tem${filtro.nivel ? ' neste nível' : ''}.</p>`) + (falta.length ? `<details class="fora"><summary>${falta.length > 1 ? `Outros ${falta.length} treinos pedem` : 'Outro treino pede'} mais equipamento</summary>${lista(falta)}</details>` : '');
   }
 
   // ---------- Equipamentos ----------
@@ -250,13 +276,125 @@
       equip = Equip.LISTA.map(e => e.id).filter(id => marcados.has(id));
       originais.clear();
       guardado.gravar('equipamentos', equip);
+      if (plano) { Plano.refazer(plano, equip, new Date()); salvarPlano(); }
       mostrar();
     };
     caixas.forEach(c => c.onchange = () => { marcados[c.checked ? 'add' : 'delete'](c.value); salvar(); });
     botoes.forEach((b, i) => b.onclick = () => { marcados.clear(); Equip.CONJUNTOS[i].itens.forEach(x => marcados.add(x)); salvar(); });
-    $('ver').onclick = () => { salvar(); location.hash = '#/'; };
-    $('sem-equip').onclick = () => { equip = null; originais.clear(); guardado.apagar('equipamentos'); location.hash = '#/'; };
+    $('ver').onclick = () => { salvar(); location.hash = rascunho ? '#/plano' : '#/'; };
+    if (rascunho) $('ver').textContent = 'Voltar ao plano';
+    $('sem-equip').onclick = () => { equip = null; originais.clear(); guardado.apagar('equipamentos'); if (plano) { Plano.refazer(plano, equip, new Date()); salvarPlano(); } location.hash = '#/'; };
     mostrar();
+  }
+
+  // ---------- Plano de evolução ----------
+  let rascunho = null; // respostas do formulário, guardadas ao ir para os equipamentos
+  const FIM = [['8', '8 semanas'], ['12', '12 semanas'], ['prova', 'Até a prova']];
+  const paraCampo = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  function telaNovoPlano() {
+    tema('plano', '#0b3028');
+    const r = rascunho = rascunho || (plano ? { nivel: plano.nivel, dias: [...plano.dias], duracao: plano.duracao, fim: plano.prova ? 'prova' : String(plano.total), prova: plano.prova } : { nivel: 'Iniciante', dias: [0, 2, 5], duracao: 45, fim: '8', prova: '' });
+    const hoje = new Date(), opcoes = (nome, titulo, ops, valor, nota = '') => `<fieldset class="escolha"><legend>${Letras.html(titulo, 17)}</legend>${nota ? `<p class="sub">${nota}</p>` : ''}<div>${ops.map(([v, txt]) =>
+      `<label><input type="radio" name="${nome}" value="${v}" ${String(valor) === String(v) ? 'checked' : ''}><span>${txt}</span></label>`).join('')}</div></fieldset>`;
+    const tem = equip && Equip.juntar(Equip.LISTA.filter(e => equip.includes(e.id)).map((e, i) => i ? e.curto : e.nome));
+    app.innerHTML = `<form class="pagina detalhe novo" novalidate>
+      <a class="redondo" href="#/" aria-label="Todos os treinos">${icone('voltar')}</a>
+      <div class="abre"><h1>${Letras.html(plano ? 'Refazer o plano' : 'Seu plano', 22)}</h1><p class="sub">O app escolhe um treino para cada dia, aumenta o trabalho aos poucos e reserva semanas leves.</p></div>
+      ${opcoes('nivel', 'Seu nível', [['Iniciante', 'Iniciante'], ['Intermediário', 'Intermediário'], ['Avançado', 'Avançado']], r.nivel, 'Na dúvida, escolha o mais baixo. O plano sobe se estiver fácil.')}
+      <fieldset class="escolha dias-plano"><legend>${Letras.html('Dias de treino', 17)}</legend><p class="sub">De 2 a 5 dias. Se puder, deixe folga entre eles.</p><div>${DIAS.map((d, i) =>
+        `<label><input type="checkbox" name="dia" value="${i}" ${r.dias.includes(i) ? 'checked' : ''}><span aria-hidden="true">${d.slice(0, 3)}</span><span class="sr">${d}</span></label>`).join('')}</div></fieldset>
+      ${opcoes('duracao', 'Tempo por treino', [[30, 'Até 30 min'], [45, 'Até 45 min'], [60, 'Até 60 min'], [0, 'Sem limite']], r.duracao)}
+      ${opcoes('fim', 'Até quando', FIM, r.fim)}
+      <label class="data" id="campo-prova">Data da prova<input type="date" name="prova" value="${r.prova || ''}" min="${paraCampo(hoje)}"></label>
+      <a class="abrir-equip" href="#/equipamentos"><span><b>Equipamentos</b><small>${tem || (equip ? 'Só o peso do corpo' : 'Ainda não marcados: o plano pode pedir qualquer um')}</small></span>${icone('seguir')}</a>
+      <p class="sub cuidado">Se você tem algum problema de saúde, sente dor ou está parado há muito tempo, fale com um médico antes de começar.</p>
+      <div class="rodape"><p id="erro" role="alert"></p><button class="botao" id="criar">${plano ? 'Trocar pelo novo plano' : 'Criar plano'}</button></div></form>`;
+    const f = app.firstElementChild;
+    const ler = () => {
+      const d = new FormData(f);
+      Object.assign(r, { nivel: d.get('nivel'), dias: d.getAll('dia').map(Number), duracao: +d.get('duracao'), fim: d.get('fim'), prova: d.get('prova') || '' });
+      $('campo-prova').hidden = r.fim !== 'prova';
+    };
+    const conferir = () => {
+      if (r.dias.length < 2 || r.dias.length > 5) return { erro: 'Escolha de 2 a 5 dias de treino.' };
+      const inicio = Plano.inicioPara(r.dias, hoje);
+      if (r.fim !== 'prova') return { inicio, semanas: +r.fim };
+      if (!r.prova) return { erro: 'Informe a data da prova.' };
+      const semanas = Plano.semanasAte(inicio, Plano.lerData(r.prova));
+      if (semanas < 4) return { erro: 'Faltam menos de 4 semanas, pouco tempo para um plano. Prefira treinos avulsos e chegue descansado.' };
+      if (semanas > 24) return { erro: 'A prova está a mais de 24 semanas. Faça antes um plano de 12 semanas.' };
+      return { inicio, semanas };
+    };
+    ler();
+    f.onchange = () => { ler(); $('erro').textContent = ''; };
+    f.onsubmit = e => {
+      e.preventDefault();
+      ler();
+      const c = conferir();
+      if (c.erro) { $('erro').textContent = c.erro; return; }
+      const criar = () => {
+        plano = Plano.criar({ nivel: r.nivel, dias: r.dias, duracao: r.duracao, prova: r.fim === 'prova' ? r.prova : '', inicio: +c.inicio, semanas: c.semanas }, equip);
+        rascunho = null;
+        salvarPlano();
+        telaPlano();
+        scrollTo(0, 0);
+      };
+      if (plano) perguntar('Trocar o plano atual?', 'As marcações do plano atual serão perdidas. Seu histórico de treinos continua salvo.', 'Manter o atual', 'Trocar', criar);
+      else criar();
+    };
+  }
+
+  let semanaVista = null;
+  function telaPlano(manter) {
+    tema('plano', '#0b3028');
+    const hoje = new Date(), c = Plano.atual(plano, hoje), fim = c >= plano.total, naoComecou = hoje < new Date(plano.inicio);
+    if (!manter) semanaVista = Math.min(c, plano.total - 1);
+    const s = semanaVista, sem = plano.lista[s], fase = Plano.FASES[sem.fase], sessoes = Plano.semana(plano, s, equip);
+    const tempo = plano.lista.map((_, k) => Plano.semana(plano, k, equip).reduce((m, x) => m + minutos(x.treino), 0)), max = Math.max(...tempo, 1);
+    const feitos = Object.keys(plano.feitas).length, todos = plano.lista.reduce((n, x) => n + x.sessoes.length, 0);
+    const parou = fim ? -1 : Plano.parou(plano, hoje), prox = Plano.proxima(plano, hoje, equip);
+    const diaMes = d => d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '');
+    const linha = x => {
+      const t = x.treino, data = Plano.dataDe(plano, s, x.dia), agora = prox && prox.s === s && prox.i === x.i;
+      const info = [`${minutos(t)} min`, Plano.FOCOS[t.foco].toLowerCase(), t.volume && falaRodadas(t.volume), t.trocas && 'adaptado'].filter(Boolean).join(', ');
+      return `<li class="${x.feita ? 'feita' : ''} ${agora ? 'agora' : ''}"><a href="#/treino/${Plano.ref(t)}"><span class="dia"><b>${DIAS[x.dia].slice(0, 3)}</b><small>${data.getDate()}</small></span><span class="mini">${desenhoCapa(EX[capa(t)].desenho)}</span>
+        <span><b>${t.nome}</b><small>${info}</small>${x.feita ? `<small class="ok">Feito${x.feita.total ? ` em ${relogio(x.feita.total)}` : ''}</small>` : agora ? `<small class="ok">${quandoE(data)}</small>` : ''}</span></a>
+        <button type="button" class="marca" data-i="${x.i}" aria-pressed="${!!x.feita}" aria-label="${t.nome}, ${DIAS[x.dia]}: marcar como feito"></button></li>`;
+    };
+    const daProva = sem.fase === 'prova' ? Plano.lerData(plano.prova) : null;
+    app.innerHTML = `<div class="pagina detalhe">
+      <a class="redondo" href="#/" aria-label="Todos os treinos">${icone('voltar')}</a>
+      <div class="abre"><h1>${Letras.html(fim ? 'Plano concluído' : `Semana ${c + 1} de ${plano.total}`, 22)}</h1>
+      <p class="sub">${fim ? `Você fez ${feitos} dos ${todos} treinos.` : `${naoComecou ? `Começa ${quandoE(new Date(plano.inicio)).toLowerCase()}. ` : ''}${plano.prova ? `Prova em ${Plano.lerData(plano.prova).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}. ` : ''}${feitos} de ${todos} treinos feitos.`}</p></div>
+      ${fim ? '<button type="button" class="botao" id="outro">Montar o próximo plano</button>' : ''}
+      ${parou >= 0 ? `<section class="aviso"><p><b>Você ficou um tempo sem treinar</b></p><p>Volte para onde parou em vez de pular para uma semana mais pesada.</p><button type="button" class="ligacao" id="retomar-plano">Retomar da semana ${parou + 1}</button></section>` : ''}
+      <div class="semanas" role="group" aria-label="Semanas do plano">${plano.lista.map((x, k) => {
+        const n = x.sessoes.filter((_, i) => plano.feitas[`${k}-${i}`]).length;
+        return `<button type="button" data-s="${k}" aria-pressed="${k === s}" class="${k === c ? 'atual' : ''}" aria-label="Semana ${k + 1}, ${Plano.FASES[x.fase].nome}${x.leve ? ', leve' : ''}, ${tempo[k]} minutos, ${n} de ${x.sessoes.length} feitos"><i style="height:${Math.max(8, tempo[k] / max * 100).toFixed(0)}%"><u style="height:${x.sessoes.length ? n / x.sessoes.length * 100 : 0}%"></u></i></button>`;
+      }).join('')}</div>
+      <p class="legenda">Cada barra é uma semana. A altura é o tempo de treino.</p>
+      <section class="seq"><div class="troca-semana"><button type="button" class="redondo" id="antes" aria-label="Semana anterior" ${s ? '' : 'disabled'}>${icone('voltar')}</button>
+        <h2>${Letras.html(`Semana ${s + 1}`, 17)}</h2><button type="button" class="redondo vira" id="depois" aria-label="Próxima semana" ${s < plano.total - 1 ? '' : 'disabled'}>${icone('voltar')}</button></div>
+        <p class="fase"><b>${fase.nome}${sem.leve ? ', semana leve' : ''}</b> <span>${diaMes(Plano.dataDe(plano, s, 0))} a ${diaMes(Plano.dataDe(plano, s, 6))}, ${tempo[s]} min</span></p><p class="sub">${sem.leve ? Plano.TEXTO_LEVE : fase.texto}</p>
+        <ul class="sessoes">${sessoes.map(linha).join('')}${daProva ? `<li class="agora"><div class="dia-prova"><span class="dia"><b>${DIAS[Plano.diaDe(daProva)].slice(0, 3)}</b><small>${daProva.getDate()}</small></span><b>Dia da prova</b></div></li>` : ''}</ul></section>
+      ${plano.ajuste ? `<p class="aviso">Pelas suas respostas, os treinos estão com ${falaRodadas(plano.ajuste)}, quando cabe no seu tempo.</p>` : ''}
+      <div class="fim-plano">${fim ? '' : '<button type="button" class="ligacao" id="refazer">Refazer o plano</button>'}<button type="button" class="ligacao" id="encerrar">Apagar o plano</button></div></div>`;
+    const ver = k => { semanaVista = k; const y = scrollY; telaPlano(true); scrollTo(0, y); };
+    app.querySelectorAll('.semanas button').forEach(b => b.onclick = () => { const k = +b.dataset.s; ver(k); app.querySelector(`[data-s="${k}"]`).focus({ preventScroll: true }); });
+    $('antes').onclick = () => { ver(s - 1); $(s - 1 ? 'antes' : 'depois').focus({ preventScroll: true }); };
+    $('depois').onclick = () => { ver(s + 1); $(s + 1 < plano.total - 1 ? 'depois' : 'antes').focus({ preventScroll: true }); };
+    app.querySelectorAll('.marca').forEach(b => b.onclick = () => {
+      const i = +b.dataset.i, k = `${s}-${i}`;
+      if (plano.feitas[k]) delete plano.feitas[k]; else plano.feitas[k] = { ref: Plano.ref(sessoes[i].treino), quando: Date.now(), total: 0 };
+      salvarPlano();
+      ver(s);
+      app.querySelector(`.marca[data-i="${i}"]`).focus({ preventScroll: true });
+    });
+    const novo = () => { rascunho = null; telaNovoPlano(); scrollTo(0, 0); };
+    if ($('outro')) $('outro').onclick = novo;
+    if ($('refazer')) $('refazer').onclick = novo;
+    if ($('retomar-plano')) $('retomar-plano').onclick = () => { Plano.retomar(plano, parou, hoje); salvarPlano(); telaPlano(); };
+    $('encerrar').onclick = () => perguntar('Apagar o plano?', 'As semanas e marcações serão perdidas. Seu histórico de treinos continua salvo.', 'Manter', 'Apagar', () => { plano = null; salvarPlano(); location.hash = '#/'; });
   }
 
   // ---------- Detalhe ----------
@@ -289,6 +427,7 @@
     return `<section class="aviso"><p><b>Adaptado ao que você tem</b></p><ul>${Object.entries(treino.trocas).map(([de, para]) => `<li>${EX[para].nome} <small>no lugar de ${EX[de].nome}</small></li>`).join('')}</ul>
       <button type="button" class="ligacao" id="trocar-versao">Ver a versão original</button></section>`;
   }
+  const falaRodadas = v => `${Math.abs(v)} ${Math.abs(v) > 1 ? 'rodadas' : 'rodada'} a ${v > 0 ? 'mais' : 'menos'}`;
   function telaDetalhe(base) {
     const t = atual(base);
     const item = p => {
@@ -302,15 +441,15 @@
     app.innerHTML = `<div class="pagina detalhe">
       <a class="redondo" href="#/" aria-label="Todos os treinos">${icone('voltar')}</a>
       <div class="abre"><h1>${Letras.html(t.nome, 22)}</h1><p class="sub">${t.resumo}</p></div>
-      ${avisoEquip(base)}${perfil(t.passos, 'grande')}
-      <dl class="dados"><div><dt>Duração</dt><dd>${minutos(t)} min</dd></div><div><dt>Nível</dt><dd>${t.nivel}</dd></div>
+      ${avisoEquip(base)}${t.volume ? `<p class="aviso">${falaRodadas(t.volume)} que no treino original.</p>` : ''}${perfil(t.passos, 'grande')}
+      <dl class="dados"><div><dt>Duração</dt><dd>${minutos(t)} min</dd></div><div><dt>Nível</dt><dd>${t.nivel}</dd></div><div class="largo"><dt>Tipo</dt><dd>${Plano.FOCOS[t.foco]}</dd></div>
       ${m ? `<div><dt>Seu melhor</dt><dd>${relogio(m.total)}</dd></div>` : ''}${u ? `<div><dt>Última vez</dt><dd>${relogio(u.total)}, ${dataCurta(u.quando)}</dd></div>` : ''}
       <div class="largo"><dt>Equipamento</dt><dd>${Equip.juntar(Equip.usados(t.passos).map((e, i) => i ? e.curto : e.nome)) || 'Nenhum'}</dd></div></dl>
       ${grupos(t).map(g => `<section class="seq"><h2>${Letras.html(g.titulo, 17)}</h2>${g.entre ? `<p class="sub">${falaTempo(g.entre)} de descanso entre as rodadas</p>` : ''}${g.passos.map(item).join('')}</section>`).join('')}
       <div class="rodape"><button class="botao" id="iniciar">Iniciar treino</button></div>
     </div>`;
     if ($('trocar-versao')) $('trocar-versao').onclick = () => { if (!originais.delete(base.id)) originais.add(base.id); telaDetalhe(base); };
-    $('iniciar').onclick = () => { ligarAudio(); location.hash = `#/treino/${t.id}/agora`; };
+    $('iniciar').onclick = () => { ligarAudio(); location.hash = `#/treino/${Plano.ref(t)}/agora`; };
     app.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => { if (d.open) animar(); }));
     animar();
   }
@@ -331,7 +470,7 @@
   }
   function salvarSessao() {
     S.visto = Date.now();
-    guardado.gravar('sessao', { id: S.treino.id, trocas: S.treino.trocas, passos: S.treino.passos.length, i: S.i, inicio: S.inicio, zero: S.zero, parciais: S.parciais, visto: S.pausa || S.visto });
+    guardado.gravar('sessao', { id: S.treino.id, volume: S.treino.volume, trocas: S.treino.trocas, passos: S.treino.passos.length, i: S.i, inicio: S.inicio, zero: S.zero, parciais: S.parciais, visto: S.pausa || S.visto });
   }
   function encerrar() {
     if (!S) return;
@@ -473,12 +612,14 @@
   function concluir(quando) {
     const { treino, parciais, zero, antes } = S;
     const total = Math.round((quando - zero) / 1000), rec = melhor(treino);
-    const reg = { id: treino.id, nome: treino.nome, trocas: treino.trocas, quando, total, passos: treino.passos.length, pulou: parciais.some(p => p.pulou), parciais: parciais.map(p => [p.n, p.seg]) };
+    const reg = { id: treino.id, nome: treino.nome, volume: treino.volume, trocas: treino.trocas, quando, total, passos: treino.passos.length, pulou: parciais.some(p => p.pulou), parciais: parciais.map(p => [p.n, p.seg]) };
     encerrar();
     if (dialogo.open) dialogo.close();
     historico.unshift(reg);
     const salvou = guardado.gravar('historico', historico);
-    history.replaceState(null, '', '#/treino/' + treino.id);
+    const doPlano = plano && Plano.marcar(plano, treino, quando, total);
+    if (doPlano) salvarPlano();
+    history.replaceState(null, '', '#/treino/' + Plano.ref(treino));
     let frase = 'Primeiro registro deste treino. Na próxima vez, você verá a comparação de cada parcial.', recorde = false;
     if (reg.pulou) frase = 'Você pulou parte de um exercício, então este tempo não conta para recorde.';
     else if (!temMeta(treino)) frase = `${registros(treino).length}ª vez neste treino.`;
@@ -490,8 +631,16 @@
         <div class="tempo-final"><span class="sr">${relogio(total)}</span>${Letras.numero(relogio(total), 24)}</div><p class="frase">${frase}</p>
         ${salvou ? '' : '<p class="frase">Não foi possível salvar este resultado neste navegador.</p>'}
         <div class="dupla"><button class="botao" id="compartilhar">${icone('enviar')} Compartilhar</button><a class="botao vazio" href="#/">Ver treinos</a></div></div></section>
-      <div class="pagina"><h2 class="sec">${Letras.html('Parciais', 17)}</h2>${linhas(treino, reg.parciais, antes)}</div>`;
+      <div class="pagina">${doPlano ? `<section class="como" id="como"><h2 class="sec">${Letras.html('Como foi?', 17)}</h2><p class="sub">Sua resposta ajusta os próximos treinos do plano.</p>
+        <div class="tres"><button class="botao vazio" data-n="1">Fácil</button><button class="botao vazio" data-n="0">Na medida</button><button class="botao vazio" data-n="-1">Pesado</button></div></section>` : ''}<h2 class="sec">${Letras.html('Parciais', 17)}</h2>${linhas(treino, reg.parciais, antes)}</div>`;
     $('compartilhar').onclick = () => compartilhar(treino, reg, recorde);
+    if (doPlano) $('como').querySelectorAll('button').forEach(b => b.onclick = () => {
+      const mudou = Plano.responder(plano, doPlano.s, doPlano.i, +b.dataset.n);
+      salvarPlano();
+      const p = Plano.proxima(plano, new Date(), equip);
+      const txt = mudou > 0 ? 'Dois treinos fáceis seguidos: os próximos ganham uma rodada quando couber no seu tempo.' : mudou < 0 ? 'Dois treinos pesados seguidos: os próximos perdem uma rodada.' : 'Anotado. O plano segue como está.';
+      $('como').innerHTML = `<p role="status"><b>${txt}</b></p>${p ? `<p class="sub">Próximo: ${p.treino.nome}, ${quandoE(p.data).toLowerCase()}.</p>` : ''}<a class="ligacao" href="#/plano">Ver meu plano</a>`;
+    });
     scrollTo(0, 0);
     animar();
     bipe(1175, 0.8); vibrar([300, 100, 300]);
@@ -556,9 +705,9 @@
       <p class="sub">${historico.length ? `${historico.length} ${historico.length > 1 ? 'treinos' : 'treino'}, ${falaTempo(Math.max(60, Math.round(soma / 60) * 60))} no total. Os registros ficam só neste aparelho.` : 'Nenhum treino ainda. Quando você concluir um, ele aparece aqui com o tempo e as parciais.'}</p></div>
       ${historico.length ? '' : '<a class="botao" href="#/">Escolher um treino</a>'}
       <div class="seq hist">${historico.map(h => {
-        const base = TREINOS.find(x => x.id === h.id && x.passos.length === h.passos), t = base && Equip.versao(base, h.trocas);
+        const achado = Plano.achar(h.id + '~' + (h.volume || 0)), base = achado && achado.passos.length === h.passos ? achado : null, t = base && Equip.versao(base, h.trocas);
         const rec = t && temMeta(t) && melhor(t) === h;
-        return `<details><summary><span><b>${h.nome}</b><small>${dataCurta(h.quando)}${h.trocas ? ', versão adaptada' : ''}</small>${rec ? '<small class="melhor">Seu melhor tempo</small>' : ''}</span><span class="grande"><span class="sr">${relogio(h.total)}</span>${Letras.numero(relogio(h.total), 15)}</span></summary>
+        return `<details><summary><span><b>${h.nome}</b><small>${dataCurta(h.quando)}${h.trocas ? ', versão adaptada' : ''}${h.volume ? ', ' + falaRodadas(h.volume) : ''}</small>${rec ? '<small class="melhor">Seu melhor tempo</small>' : ''}</span><span class="grande"><span class="sr">${relogio(h.total)}</span>${Letras.numero(relogio(h.total), 15)}</span></summary>
           ${t ? linhas(t, h.parciais) : '<p>Este treino mudou desde então, e as parciais não estão mais disponíveis.</p>'}
           <button class="botao vazio apagar" data-quando="${h.quando}">Apagar registro</button></details>`;
       }).join('')}</div></div>`;
@@ -581,7 +730,7 @@
   }
   function pedirSaida() {
     perguntar('Sair do treino?', 'O tempo e as parciais deste treino serão perdidos.', 'Continuar treino', 'Sair', () => {
-      const id = S && S.treino.id;
+      const id = S && Plano.ref(S.treino);
       encerrar();
       if (id) { history.replaceState(null, '', '#/treino/' + id); rota(); }
     });
@@ -589,13 +738,15 @@
 
   function rota() {
     const [, pagina, id, agora] = location.hash.split('/');
-    const t = TREINOS.find(x => x.id === id);
+    const t = Plano.achar(id);
     if (S) { // botão voltar do celular durante o treino
-      if (!(agora && t && t.id === S.treino.id)) { history.pushState(null, '', `#/treino/${S.treino.id}/agora`); pedirSaida(); }
+      if (!(agora && t && t.id === S.treino.id)) { history.pushState(null, '', `#/treino/${Plano.ref(S.treino)}/agora`); pedirSaida(); }
       return;
     }
     if (dialogo.open) dialogo.close();
-    if (pagina === 'historico') telaHistorico();
+    if (pagina !== 'plano' && pagina !== 'equipamentos') rascunho = null;
+    if (pagina === 'plano') plano && !rascunho ? telaPlano() : telaNovoPlano();
+    else if (pagina === 'historico') telaHistorico();
     else if (pagina === 'equipamentos') telaEquip();
     else if (t && agora) iniciar(atual(t));
     else if (t) telaDetalhe(t);

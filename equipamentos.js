@@ -27,7 +27,7 @@
     ski: ['ski'], remo: ['remo'], sledPush: ['treno'], sledPull: ['treno', 'corda'], avancoSaco: ['saco'], wallBall: ['bola'],
     farmers: ['kettlebell'], swingKettlebell: ['kettlebell'],
     thrusterHalter: ['halteres'], farmersHalter: ['halteres'], avancoHalter: ['halteres'], swingHalter: ['halteres'],
-    agachamentoHalter: ['halteres'], terraHalter: ['halteres'], remadaHalter: ['halteres'],
+    agachamentoHalter: ['halteres'], terraHalter: ['halteres'], remadaHalter: ['halteres'], desenvolvimento: ['halteres'],
     agachamentoBarra: ['barra', 'suporte'], terra: ['barra'], remadaBarra: ['barra']
   };
   // igual: mesmo movimento com outro peso. parecido: outro movimento, com esforço próximo. Vale o primeiro que a pessoa puder fazer.
@@ -40,13 +40,13 @@
     wallBall: { parecido: ['thrusterHalter', 'agachamento'] }, thrusterHalter: { parecido: ['wallBall', 'agachamento'] },
     swingHalter: { igual: ['swingKettlebell'] },
     agachamentoBarra: { igual: ['agachamentoHalter'], parecido: ['agachamento'] },
-    terra: { igual: ['terraHalter'], parecido: ['swingKettlebell'] }, remadaBarra: { igual: ['remadaHalter'] }
+    desenvolvimento: { parecido: ['flexao'] }, terra: { igual: ['terraHalter'], parecido: ['swingKettlebell'] }, remadaBarra: { igual: ['remadaHalter'] }
   };
   // Ao trocar por outro movimento, a meta vira repetições: segundos por repetição e máximo por passo
   const RITMO = {
     swingKettlebell: [2.5, 60], swingHalter: [2.5, 60], escalador: [1.2, 100], agachamento: [2.5, 60], avanco: [3, 60],
     agachamentoBarra: [4.4, 25], agachamentoHalter: [4, 30], remadaBarra: [3.6, 25], remadaHalter: [3.6, 25],
-    thrusterHalter: [4.5, 60], wallBall: [3.6, 100]
+    flexao: [2.8, 30], thrusterHalter: [4.5, 60], wallBall: [3.6, 100]
   };
   const MESMA_META = { ski: ['remo'], remo: ['ski'], avancoSaco: ['avanco'], avancoHalter: ['avanco'] };
   const MAX_PARECIDO = 0.6;  // parte do tempo das estações que pode virar outro movimento
@@ -91,6 +91,7 @@
     const tempo = fn => t.passos.filter(fn).reduce((s, p) => s + dur(p), 0);
     const corrida = p => p.ex === 'corrida' || p.ex === 'corridaAcademia', estacao = p => EX[p.ex].tipo === 'estacao';
     if (!tem.has('correr') && tempo(corrida) > MAX_CORRIDA * tempo(() => true)) return falta;
+    if (!tem.has('correr') && tempo(p => p.ex === 'trote') > MAX_CORRIDA * tempo(() => true)) return falta;
     let mudou = 0;
     for (const ex of exs) {
       if (!faltaPara(ex, tem).length) continue;

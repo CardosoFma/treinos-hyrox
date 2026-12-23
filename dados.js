@@ -30,6 +30,10 @@ window.EXERCICIOS = {
   agachamentoHalter: { nome: 'Agachamento com halteres', tipo: 'estacao', desenho: 'agachamentoHalter', legendas: ['Halteres ao lado', 'Quadril para trás'], dica: 'Peito aberto e calcanhares no chão.' },
   terraHalter:       { nome: 'Terra com halteres', tipo: 'estacao', desenho: 'terraHalter', legendas: ['Halteres junto à canela', 'Fique em pé'], dica: 'Costas retas do começo ao fim. Desça só até onde conseguir manter a posição.' },
   remadaHalter:      { nome: 'Remada com halteres', tipo: 'estacao', desenho: 'remadaHalter', legendas: ['Braços estendidos', 'Puxe ao quadril'], dica: 'Tronco parado. Leve os cotovelos para trás, sem dar impulso.' },
+  desenvolvimento:   { nome: 'Desenvolvimento com halteres', tipo: 'estacao', desenho: 'desenvolvimento', legendas: ['Halteres nos ombros', 'Empurre para cima'], dica: 'Abdômen firme e costas retas. Desça os halteres com controle.' },
+  flexao:      { nome: 'Flexão', tipo: 'estacao', desenho: 'flexao', legendas: ['Braços estendidos', 'Peito perto do chão'], dica: 'Corpo reto da cabeça aos pés. Para facilitar, apoie os joelhos no chão.' },
+  prancha:     { nome: 'Prancha', tipo: 'estacao', desenho: 'prancha', legendas: ['Antebraços no chão', 'Quadril alinhado'], dica: 'Contraia abdômen e glúteos e continue respirando. Pare se a lombar afundar.' },
+  ponte:       { nome: 'Ponte de glúteo', tipo: 'estacao', desenho: 'ponte', legendas: ['Quadril no chão', 'Suba o quadril'], dica: 'Empurre o chão com os calcanhares e segure um instante no alto.' },
   descanso:    { nome: 'Descanso', tipo: 'descanso' }
 };
 
@@ -44,7 +48,7 @@ window.EXERCICIOS = {
     const r = [];
     for (let i = 1; i <= n; i++) {
       passos.forEach(p => r.push({ ...p, rodada: `${titulo} ${i} de ${n}` }));
-      if (i < n) r.push({ ...d(entre), rodada: `${titulo} ${i} de ${n}` });
+      if (i < n && entre) r.push({ ...d(entre), rodada: `${titulo} ${i} de ${n}` });
     }
     return r;
   };
@@ -55,7 +59,7 @@ window.EXERCICIOS = {
   window.TREINOS = [
     // ---------- Iniciante ----------
     {
-      id: 'primeiro-circuito', capa: 'avancoSaco', nome: 'Primeiro circuito', nivel: 'Iniciante',
+      id: 'primeiro-circuito', foco: 'estacoes', capa: 'avancoSaco', nome: 'Primeiro circuito', nivel: 'Iniciante',
       resumo: 'Três rodadas curtas para aprender as estações sem carga alta.',
       passos: [
         t('trote', 180),
@@ -70,7 +74,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'conhecer-estacoes', capa: 'wallBall', nome: 'Conhecer as 8 estações', nivel: 'Iniciante',
+      id: 'conhecer-estacoes', foco: 'estacoes', capa: 'wallBall', nome: 'Conhecer as 8 estações', nivel: 'Iniciante',
       resumo: 'Um minuto em cada estação, na ordem da prova, com descanso igual. Foco na técnica.',
       passos: [
         t('trote', 240),
@@ -82,7 +86,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'academia-base', capa: 'swingHalter', nome: 'Base na academia', nivel: 'Iniciante',
+      id: 'academia-base', foco: 'circuito', capa: 'swingHalter', nome: 'Base na academia', nivel: 'Iniciante',
       resumo: 'Movimentos simples com halteres e corridas curtas para criar base.',
       passos: [
         t('trote', 180),
@@ -95,7 +99,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'em-casa', capa: 'burpee', nome: 'Em casa', nivel: 'Iniciante',
+      id: 'em-casa', foco: 'circuito', capa: 'burpee', nome: 'Em casa', nivel: 'Iniciante',
       resumo: 'Intervalos de 40 segundos com 20 de descanso, usando só o peso do corpo.',
       passos: [
         t('caminhada', 90),
@@ -109,10 +113,11 @@ window.EXERCICIOS = {
 
     // ---------- Intermediário ----------
     {
-      id: 'academia-simples', capa: 'agachamentoBarra', nome: 'Academia simples', nivel: 'Intermediário',
+      id: 'academia-simples', foco: 'forca', capa: 'agachamentoBarra', nome: 'Academia simples', nivel: 'Intermediário',
       resumo: 'Força com barra e depois um circuito com halteres que imita as estações da prova.',
       passos: [
         t('trote', 180), t('agachamento', 45), t('avanco', 45),
+        bloco('Séries leves', m('agachamentoBarra', '10 repetições', 45, 'Só a barra ou bem leve')), bloco('Séries leves', m('terra', '8 repetições', 40, 'Metade da carga de hoje')), bloco('Séries leves', d(60)),
         ...rodadas(3, [
           m('agachamentoBarra', '8 repetições', 40, 'Termine podendo fazer mais 2'), d(60),
           m('terra', '8 repetições', 40, 'Termine podendo fazer mais 2'), d(60),
@@ -130,7 +135,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'motor-academia', capa: 'thrusterHalter', nome: 'Motor de academia', nivel: 'Intermediário',
+      id: 'motor-academia', foco: 'circuito', capa: 'thrusterHalter', nome: 'Motor de academia', nivel: 'Intermediário',
       resumo: 'Cinco rodadas contra o relógio: corrida, thruster e caminhada com halteres.',
       passos: [
         t('trote', 240),
@@ -143,7 +148,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'meia-simulacao', capa: 'sledPull', nome: 'Meia simulação', nivel: 'Intermediário',
+      id: 'meia-simulacao', foco: 'simulacao', capa: 'sledPull', nome: 'Meia simulação', nivel: 'Intermediário',
       resumo: 'Quatro corridas de 1 km, cada uma seguida de uma estação da prova. Sem descanso programado.',
       passos: [
         t('trote', 300),
@@ -155,7 +160,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'prova-curta', capa: 'corrida', nome: 'Prova curta', nivel: 'Intermediário',
+      id: 'prova-curta', foco: 'simulacao', capa: 'corrida', nome: 'Prova curta', nivel: 'Intermediário',
       resumo: 'As 8 estações na ordem oficial, com metade de cada distância.',
       passos: [
         t('trote', 300),
@@ -171,7 +176,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'corrida-quebrada', capa: 'corrida', nome: 'Corrida quebrada', nivel: 'Intermediário',
+      id: 'corrida-quebrada', foco: 'corrida', capa: 'corrida', nome: 'Corrida quebrada', nivel: 'Intermediário',
       resumo: 'Tiros de 400 metros alternados com SkiErg e remo para manter o ritmo com o corpo cansado.',
       passos: [
         t('trote', 300),
@@ -183,7 +188,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'escada-casa', capa: 'avanco', nome: 'Escada em casa', nivel: 'Intermediário',
+      id: 'escada-casa', foco: 'circuito', capa: 'avanco', nome: 'Escada em casa', nivel: 'Intermediário',
       resumo: 'As repetições caem a cada rodada: 20, 16, 12, 8 e 4. Faça no menor tempo com boa técnica.',
       passos: [
         t('caminhada', 120),
@@ -198,7 +203,7 @@ window.EXERCICIOS = {
 
     // ---------- Avançado ----------
     {
-      id: 'pernas-pesadas', capa: 'avancoSaco', nome: 'Pernas pesadas', nivel: 'Avançado',
+      id: 'pernas-pesadas', foco: 'estacoes', capa: 'avancoSaco', nome: 'Pernas pesadas', nivel: 'Avançado',
       resumo: 'Trenó e sandbag em sequência, com corrida logo antes. Prepara para a parte mais dura da prova.',
       passos: [
         t('trote', 300),
@@ -210,7 +215,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'corrida-sob-fadiga', capa: 'wallBall', nome: 'Corrida sob fadiga', nivel: 'Avançado',
+      id: 'corrida-sob-fadiga', foco: 'corrida', capa: 'wallBall', nome: 'Corrida sob fadiga', nivel: 'Avançado',
       resumo: 'Cinco quilômetros divididos por wall balls e burpees. Tente manter igual o tempo das corridas.',
       passos: [
         t('trote', 300),
@@ -221,10 +226,11 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'academia-forte', capa: 'terra', nome: 'Força e fôlego', nivel: 'Avançado',
+      id: 'academia-forte', foco: 'forca', capa: 'terra', nome: 'Força e fôlego', nivel: 'Avançado',
       resumo: 'Séries pesadas de barra e depois três rodadas longas de corrida com halteres.',
       passos: [
         t('trote', 240), t('agachamento', 45), t('avanco', 45),
+        bloco('Séries leves', m('agachamentoBarra', '10 repetições', 45, 'Só a barra ou bem leve')), bloco('Séries leves', m('terra', '8 repetições', 40, 'Metade da carga de hoje')), bloco('Séries leves', d(60)),
         ...rodadas(4, [
           m('agachamentoBarra', '5 repetições', 35, 'Termine podendo fazer mais 2'), d(90),
           m('terra', '5 repetições', 35, 'Termine podendo fazer mais 2')
@@ -238,7 +244,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'casa-sem-tregua', capa: 'escalador', nome: 'Casa sem trégua', nivel: 'Avançado',
+      id: 'casa-sem-tregua', foco: 'circuito', capa: 'escalador', nome: 'Casa sem trégua', nivel: 'Avançado',
       resumo: 'Cinco rodadas de 45 segundos de trabalho com só 15 de descanso.',
       passos: [
         t('caminhada', 90), t('joelhoAlto', 45),
@@ -250,7 +256,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'simulacao-academia', capa: 'avancoHalter', nome: 'Simulação na academia', nivel: 'Avançado',
+      id: 'simulacao-academia', foco: 'simulacao', capa: 'avancoHalter', nome: 'Simulação na academia', nivel: 'Avançado',
       resumo: 'A estrutura da prova com 8 corridas de 1 km, trocando os aparelhos por barra e halteres.',
       passos: [
         t('trote', 300),
@@ -266,7 +272,7 @@ window.EXERCICIOS = {
       ]
     },
     {
-      id: 'simulacao-completa', capa: 'burpeeSalto', nome: 'Simulação completa', nivel: 'Avançado',
+      id: 'simulacao-completa', foco: 'simulacao', capa: 'burpeeSalto', nome: 'Simulação completa', nivel: 'Avançado',
       resumo: 'A prova inteira: 8 corridas de 1 km e as 8 estações, na ordem e nas distâncias oficiais.',
       passos: [
         t('trote', 300),
@@ -280,6 +286,254 @@ window.EXERCICIOS = {
         m('corrida', '1 quilômetro', 315), m('wallBall', '100 repetições', 360, SUA),
         t('caminhada', 240)
       ]
+    },
+
+    // ---------- Força ----------
+    {
+      id: 'forca-corpo-1', foco: 'forca', capa: 'flexao', nome: 'Força sem peso', nivel: 'Iniciante',
+      resumo: 'Pernas, empurrar e abdômen com o peso do corpo. Se precisar, faça a flexão com os joelhos no chão.',
+      passos: [
+        t('caminhada', 90, 'No lugar'), t('ponte', 30),
+        ...rodadas(3, [
+          t('agachamento', 40), d(20), t('flexao', 30), d(30), t('ponte', 40), d(20),
+          t('avanco', 40), d(20), t('prancha', 25)
+        ], 75),
+        t('caminhada', 90, 'No lugar')
+      ]
+    },
+    {
+      id: 'forca-halteres-1', foco: 'forca', capa: 'agachamentoHalter', nome: 'Primeira força', nivel: 'Iniciante',
+      resumo: 'Os movimentos básicos de força com halteres e bastante descanso para caprichar na técnica.',
+      passos: [
+        t('caminhada', 120, 'No lugar'), t('agachamento', 40), t('ponte', 40),
+        ...rodadas(3, [
+          m('agachamentoHalter', '10 repetições', 40, 'Termine podendo fazer mais 3'), d(60),
+          m('remadaHalter', '10 repetições', 36, 'Termine podendo fazer mais 3'), d(60),
+          m('terraHalter', '10 repetições', 40, 'Termine podendo fazer mais 3'), d(60),
+          t('prancha', 25)
+        ], 75),
+        t('caminhada', 90, 'No lugar')
+      ]
+    },
+    {
+      id: 'forca-corpo-2', foco: 'forca', capa: 'avanco', nome: 'Controle total', nivel: 'Intermediário',
+      resumo: 'Séries mais longas com o peso do corpo. Desça devagar em todas as repetições.',
+      passos: [
+        t('caminhada', 90, 'No lugar'), t('agachamento', 40), t('ponte', 40),
+        ...rodadas(4, [
+          m('avanco', '20 repetições', 60), d(30), m('flexao', '12 repetições', 34), d(45),
+          m('ponte', '20 repetições', 50), d(30), t('prancha', 45)
+        ], 75),
+        t('caminhada', 90, 'No lugar')
+      ]
+    },
+    {
+      id: 'forca-halteres-2', foco: 'forca', capa: 'desenvolvimento', nome: 'Corpo inteiro', nivel: 'Intermediário',
+      resumo: 'Quatro rodadas com halteres para pernas, costas e ombros, os músculos mais usados na prova.',
+      passos: [
+        t('caminhada', 120, 'No lugar'), t('agachamento', 40), t('ponte', 40),
+        ...rodadas(4, [
+          m('agachamentoHalter', '10 repetições', 40, 'Termine podendo fazer mais 2'), d(60),
+          m('remadaHalter', '10 repetições', 36, 'Termine podendo fazer mais 2'), d(45),
+          m('avancoHalter', '16 repetições', 48, 'Carga moderada'), d(60),
+          m('desenvolvimento', '10 repetições', 32, 'Termine podendo fazer mais 2')
+        ], 90),
+        t('caminhada', 120, 'No lugar')
+      ]
+    },
+    {
+      id: 'forca-corpo-3', foco: 'forca', capa: 'flexao', nome: 'Corpo pesado', nivel: 'Avançado',
+      resumo: 'Cinco rodadas de séries altas com pouco descanso. A força vem do volume.',
+      passos: [
+        t('caminhada', 90, 'No lugar'), t('agachamento', 45), t('ponte', 40),
+        ...rodadas(5, [
+          m('agachamento', '30 repetições', 70), m('flexao', '20 repetições', 55), d(30),
+          m('avanco', '30 repetições', 85), t('prancha', 60)
+        ], 75),
+        t('caminhada', 120, 'No lugar')
+      ]
+    },
+
+    // ---------- Corrida e fôlego ----------
+    {
+      id: 'correr-caminhar', foco: 'corrida', capa: 'corrida', nome: 'Correr e caminhar', nivel: 'Iniciante',
+      resumo: 'Um minuto correndo e um e meio caminhando, para ganhar fôlego sem castigar as pernas.',
+      passos: [t('caminhada', 180), ...rodadas(7, [t('corrida', 60, 'Ritmo confortável'), t('caminhada', 90)], 0), t('caminhada', 120)]
+    },
+    {
+      id: 'folego-casa-1', foco: 'corrida', capa: 'joelhoAlto', nome: 'Fôlego em casa', nivel: 'Iniciante',
+      resumo: 'Trinta segundos de esforço e trinta de pausa, para quem não tem onde correr.',
+      passos: [
+        t('caminhada', 120, 'No lugar'),
+        ...rodadas(4, [t('joelhoAlto', 30), d(30), t('escalador', 30), d(30), t('joelhoAlto', 30), d(30), t('agachamento', 30)], 60),
+        t('caminhada', 120, 'No lugar')
+      ]
+    },
+    {
+      id: 'tiros-200', foco: 'corrida', capa: 'corrida', nome: 'Tiros de 200', nivel: 'Intermediário',
+      resumo: 'Tiros curtos e rápidos com pausa completa, para o ritmo da prova parecer mais fácil.',
+      passos: [t('trote', 480), ...rodadas(8, [m('corrida', '200 metros', 50, 'Rápido, sem ser o máximo')], 75), t('trote', 240)]
+    },
+    {
+      id: 'ritmo-prova', foco: 'corrida', capa: 'corrida', nome: 'Ritmo de prova', nivel: 'Intermediário',
+      resumo: 'Repetições de 1 km no ritmo que você quer manter na prova. Todas devem sair com tempo parecido.',
+      passos: [t('trote', 420), ...rodadas(4, [m('corrida', '1 quilômetro', 330, 'Ritmo de prova')], 90), t('trote', 240)]
+    },
+    {
+      id: 'folego-casa-2', foco: 'corrida', capa: 'escalador', nome: 'Motor em casa', nivel: 'Intermediário',
+      resumo: 'Blocos de três minutos sem parar, para treinar o fôlego em pouco espaço.',
+      passos: [
+        t('caminhada', 120, 'No lugar'),
+        ...rodadas(5, [t('joelhoAlto', 60), t('escalador', 45), t('joelhoAlto', 45), t('burpee', 30)], 90),
+        t('caminhada', 120, 'No lugar')
+      ]
+    },
+    {
+      id: 'seis-km', foco: 'corrida', capa: 'corrida', nome: 'Seis de um', nivel: 'Avançado',
+      resumo: 'Seis repetições de 1 km um pouco mais rápidas que o ritmo de prova, com pausa curta.',
+      passos: [t('trote', 480), ...rodadas(6, [m('corrida', '1 quilômetro', 285, 'Mais rápido que a prova')], 75), t('trote', 300)]
+    },
+    {
+      id: 'folego-casa-3', foco: 'corrida', capa: 'joelhoAlto', nome: 'Sem ar', nivel: 'Avançado',
+      resumo: 'Blocos de quatro minutos de esforço contínuo, com um minuto para se recuperar.',
+      passos: [
+        t('caminhada', 120, 'No lugar'), t('joelhoAlto', 45),
+        ...rodadas(6, [t('joelhoAlto', 90), t('burpee', 45), t('escalador', 60), t('joelhoAlto', 45)], 60),
+        t('caminhada', 180, 'No lugar')
+      ]
+    },
+
+    // ---------- Estações ----------
+    {
+      id: 'estacoes-duplas', foco: 'estacoes', capa: 'remo', nome: 'Estações em dupla', nivel: 'Intermediário',
+      resumo: 'Um aparelho seguido de uma estação de força, duas a duas, com pausa entre as rodadas.',
+      passos: [
+        t('trote', 300),
+        ...rodadas(3, [
+          m('ski', '400 metros', 110), m('wallBall', '20 repetições', 65, SUA), d(45),
+          m('remo', '400 metros', 105), m('avancoSaco', '20 metros', 55, SUA), d(45),
+          m('farmers', '80 metros', 50, SUA), m('burpeeSalto', '15 metros', 55)
+        ], 120),
+        t('caminhada', 180)
+      ]
+    },
+    {
+      id: 'estacoes-direto', foco: 'estacoes', capa: 'ski', nome: 'Sem pausa', nivel: 'Avançado',
+      resumo: 'Seis estações seguidas por rodada, sem descanso entre elas. Ache um ritmo que dê para repetir.',
+      passos: [
+        t('trote', 360),
+        ...rodadas(3, [
+          m('ski', '500 metros', 125), m('sledPush', '25 metros', 80, SUA), m('burpeeSalto', '20 metros', 70),
+          m('remo', '500 metros', 125), m('farmers', '100 metros', 60, SUA), m('wallBall', '30 repetições', 95, SUA)
+        ], 150),
+        t('caminhada', 240)
+      ]
+    },
+
+    // ---------- Circuito ----------
+    {
+      id: 'kettlebell-base', foco: 'circuito', capa: 'swingKettlebell', nome: 'Kettlebell na mão', nivel: 'Iniciante',
+      resumo: 'Circuito simples com kettlebells e peso do corpo, com pausa em todos os exercícios.',
+      passos: [
+        t('caminhada', 120, 'No lugar'), t('ponte', 40),
+        ...rodadas(3, [
+          t('swingKettlebell', 30, 'Carga leve'), d(30), t('agachamento', 40), d(20),
+          t('farmers', 40, 'Carga leve'), d(30), t('flexao', 25), d(35), t('prancha', 25)
+        ], 75),
+        t('caminhada', 90, 'No lugar')
+      ]
+    },
+    {
+      id: 'casa-ritmo', foco: 'circuito', capa: 'flexao', nome: 'Ritmo de casa', nivel: 'Intermediário',
+      resumo: 'Quarenta segundos de trabalho e vinte de pausa, alternando pernas, braços e fôlego.',
+      passos: [
+        t('caminhada', 90, 'No lugar'), t('ponte', 40),
+        ...rodadas(4, [
+          t('agachamento', 40), d(20), t('flexao', 40), d(20), t('joelhoAlto', 40), d(20),
+          t('avanco', 40), d(20), t('burpee', 30)
+        ], 75),
+        t('caminhada', 120, 'No lugar')
+      ]
+    },
+    {
+      id: 'halteres-relogio', foco: 'circuito', capa: 'thrusterHalter', nome: 'Halteres no relógio', nivel: 'Intermediário',
+      resumo: 'Quarenta segundos de trabalho e vinte de pausa com o mesmo par de halteres, sem precisar correr.',
+      passos: [
+        t('caminhada', 120, 'No lugar'), t('agachamento', 40),
+        ...rodadas(4, [
+          t('thrusterHalter', 40, 'Halteres leves'), d(20), t('remadaHalter', 40, 'Carga moderada'), d(20),
+          t('swingHalter', 40, 'Carga moderada'), d(20), t('farmersHalter', 40, 'Carga moderada'), d(20), t('escalador', 40)
+        ], 75),
+        t('caminhada', 120, 'No lugar')
+      ]
+    },
+    {
+      id: 'circuito-forte', foco: 'circuito', capa: 'thrusterHalter', nome: 'Fundo do tanque', nivel: 'Avançado',
+      resumo: 'Corrida e halteres sem descanso dentro da rodada, para aprender a trabalhar com as pernas cansadas.',
+      passos: [
+        t('trote', 300), t('agachamento', 40),
+        ...rodadas(4, [
+          m('corridaAcademia', '600 metros', 175), m('thrusterHalter', '15 repetições', 62, 'Carga moderada'),
+          m('burpee', '10 repetições', 45), m('avancoHalter', '20 repetições', 60, 'Carga moderada')
+        ], 90),
+        t('caminhada', 180)
+      ]
+    },
+
+    // ---------- Simulação ----------
+    {
+      id: 'primeira-simulacao', foco: 'simulacao', capa: 'sledPush', nome: 'Primeira simulação', nivel: 'Iniciante',
+      resumo: 'As 8 estações na ordem oficial, com um quarto das distâncias, para sentir como a prova funciona.',
+      passos: [
+        t('trote', 240),
+        m('corrida', '250 metros', 95), m('ski', '250 metros', 75, 'Ritmo leve'),
+        m('corrida', '250 metros', 95), m('sledPush', '12 metros', 45, 'Trenó leve'),
+        m('corrida', '250 metros', 95), m('sledPull', '12 metros', 60, 'Trenó leve'),
+        m('corrida', '250 metros', 95), m('burpeeSalto', '20 metros', 85),
+        m('corrida', '250 metros', 95), m('remo', '250 metros', 70, 'Ritmo leve'),
+        m('corrida', '250 metros', 95), m('farmers', '50 metros', 35, 'Carga leve'),
+        m('corrida', '250 metros', 95), m('avancoSaco', '25 metros', 75, 'Carga leve'),
+        m('corrida', '250 metros', 95), m('wallBall', '25 repetições', 95, 'Bola leve'),
+        t('caminhada', 180)
+      ]
+    },
+    {
+      id: 'simulacao-casa-1', foco: 'simulacao', capa: 'burpeeSalto', nome: 'Prova na sala', nivel: 'Iniciante',
+      resumo: 'Oito blocos de joelho alto e uma estação, como na prova, usando só o corpo e pouco espaço.',
+      passos: [
+        t('caminhada', 120, 'No lugar'),
+        ...[m('agachamento', '15 repetições', 38), t('escalador', 30), m('avanco', '12 repetições', 36), m('burpee', '5 repetições', 25),
+          m('ponte', '15 repetições', 38), t('prancha', 25), m('avanco', '12 repetições', 36), m('agachamento', '20 repetições', 50)]
+          .flatMap((p, i) => [t('joelhoAlto', 45), p, ...(i < 7 ? [d(20)] : [])].map(x => bloco(`Bloco ${i + 1} de 8`, x))),
+        t('caminhada', 120, 'No lugar')
+      ]
+    },
+    {
+      id: 'simulacao-casa-2', foco: 'simulacao', capa: 'burpeeSalto', nome: 'Prova em casa', nivel: 'Avançado',
+      resumo: 'Oito blocos longos sem descanso: dois minutos de joelho alto e uma estação com o peso do corpo.',
+      passos: [
+        t('caminhada', 120, 'No lugar'), t('joelhoAlto', 30),
+        ...[m('escalador', '80 repetições', 96), m('agachamento', '40 repetições', 100), m('flexao', '20 repetições', 60), m('burpee', '20 repetições', 95),
+          m('ponte', '40 repetições', 100), t('prancha', 75), m('avanco', '50 repetições', 150), m('agachamento', '60 repetições', 150)]
+          .flatMap((p, i) => [t('joelhoAlto', 120), p].map(x => bloco(`Bloco ${i + 1} de 8`, x))),
+        t('caminhada', 180, 'No lugar')
+      ]
+    },
+
+    // ---------- Dias leves ----------
+    {
+      id: 'dia-leve', foco: 'leve', capa: 'ponte', nome: 'Dia leve', nivel: 'Iniciante',
+      resumo: 'Movimento sem cansaço para chegar melhor ao próximo treino. Você deve terminar mais disposto do que começou.',
+      passos: [
+        t('caminhada', 240, 'No lugar ou na rua'),
+        ...rodadas(3, [t('ponte', 40), d(20), t('agachamento', 30, 'Devagar'), d(20), t('prancha', 20), d(20), t('caminhada', 60)], 0),
+        t('caminhada', 180, 'No lugar ou na rua')
+      ]
+    },
+    {
+      id: 'rodagem-leve', foco: 'leve', capa: 'corrida', nome: 'Rodagem leve', nivel: 'Intermediário',
+      resumo: 'Trote contínuo em ritmo de conversa. Parece fácil demais, e é assim que deve ser.',
+      passos: [t('caminhada', 120), t('trote', 1320), t('caminhada', 180)]
     }
   ];
 })();

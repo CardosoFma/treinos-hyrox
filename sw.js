@@ -1,7 +1,7 @@
 // Uso sem internet: busca a versão nova quando há rede e usa a cópia salva quando não há.
-const CACHE = 'treinos-v5', FIG = 'figuras-1'; // mude FIG quando gerar as figuras de novo
-const ARQUIVOS = ['./', 'index.html', 'estilo.css', 'letras.js', 'figuras.js', 'dados.js', 'equipamentos.js', 'app.js', 'manifest.webmanifest', 'icones/icone-192.png', 'icones/icone-512.png'];
-const NOMES = ['agachamento', 'agachamentoBarra', 'agachamentoHalter', 'avanco', 'avancoHalter', 'avancoSaco', 'burpee', 'burpeeSalto', 'caminhada', 'corrida', 'escalador', 'farmers', 'farmersHalter', 'joelhoAlto', 'remadaBarra', 'remadaHalter', 'remo', 'ski', 'sledPull', 'sledPush', 'swingHalter', 'swingKettlebell', 'terra', 'terraHalter', 'thrusterHalter', 'wallBall'];
+const CACHE = 'treinos-v6', FIG = 'figuras-1'; // mude FIG quando gerar as figuras de novo
+const ARQUIVOS = ['./', 'index.html', 'estilo.css', 'letras.js', 'figuras.js', 'dados.js', 'equipamentos.js', 'plano.js', 'app.js', 'manifest.webmanifest', 'icones/icone-192.png', 'icones/icone-512.png'];
+const NOMES = ['agachamento', 'agachamentoBarra', 'agachamentoHalter', 'avanco', 'avancoHalter', 'avancoSaco', 'burpee', 'burpeeSalto', 'caminhada', 'corrida', 'desenvolvimento', 'escalador', 'farmers', 'farmersHalter', 'flexao', 'joelhoAlto', 'ponte', 'prancha', 'remadaBarra', 'remadaHalter', 'remo', 'ski', 'sledPull', 'sledPush', 'swingHalter', 'swingKettlebell', 'terra', 'terraHalter', 'thrusterHalter', 'wallBall'];
 const FIGURAS = NOMES.flatMap(n => [`figuras/${n}.webp`, `figuras/${n}-g.webp`]);
 
 async function baixarFiguras() { // uma falha aqui não impede o app de instalar; a imagem é salva no primeiro uso
